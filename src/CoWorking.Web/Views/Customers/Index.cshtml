@@ -1,13 +1,27 @@
-@model List<Customer>
-@{ ViewData["Title"] = "Khách hàng"; }
-<div class="d-flex justify-content-between mb-2"><h4>Khách hàng</h4><a class="btn btn-primary" asp-action="Edit">Thêm mới</a></div>
-<partial name="_Search" />
-<div class="table-responsive"><table class="table table-hover bg-white">
-    <thead><tr><th>Tên</th><th>Loại</th><th>MST</th><th>Liên hệ</th><th>Điện thoại</th><th>Email</th><th></th></tr></thead>
-    <tbody>
-    @foreach (var x in Model)
-    {
-        <tr><td>@x.Name</td><td>@x.Type.Label()</td><td>@x.TaxCode</td><td>@x.ContactName</td><td>@x.Phone</td><td>@x.Email</td><td class="text-end"><a asp-action="Edit" asp-route-id="@x.Id">Sửa</a></td></tr>
-    }
-    </tbody>
-</table></div>
+@model Paged<Customer>
+@{ ViewData["Title"] = T("Khách hàng"); var canEdit = Me.Has(P.CustomersEdit); var q = Context.Request.Query; }
+<div class="page-head">
+    <h4>@T("Khách hàng")</h4>
+    @if (canEdit) { <a class="btn btn-primary" asp-action="Edit" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Thêm mới")</a> }
+</div>
+<form method="get" class="filters">
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Tên, điện thoại, MST, email...")" data-page-search style="min-width:260px" />
+    <select name="type" asp-items="Ui.Options<CustomerType>()" class="form-select"><option value="">@T("Mọi loại khách")</option></select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="customers">
+        <thead><tr><th data-col="name">@T("Tên khách hàng")</th><th data-col="type">@T("Loại")</th><th data-col="tax">@T("MST")</th><th data-col="contact">@T("Người liên hệ")</th>
+            <th data-col="phone">@T("Điện thoại")</th><th data-col="email">Email</th><th data-col="addr">@T("Địa chỉ")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var x in Model.Items)
+        {
+            <tr><td><a asp-action="Details" asp-route-id="@x.Id" class="fw-semibold">@x.Name</a></td><td>@x.Type.Label()</td><td>@x.TaxCode</td><td>@x.ContactName</td>
+                <td class="text-nowrap">@x.Phone</td><td>@x.Email</td><td class="wrap">@x.Address</td>
+                <td class="text-end text-nowrap">@if (canEdit) { <a asp-action="Edit" asp-route-id="@x.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> @T("Sửa")</a> }</td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="8" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

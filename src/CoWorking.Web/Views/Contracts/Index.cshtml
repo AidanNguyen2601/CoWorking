@@ -1,12 +1,29 @@
-@model List<Contract>
-@{ ViewData["Title"] = "Hợp đồng"; }
-<div class="d-flex justify-content-between mb-2"><h4>Hợp đồng thuê</h4><a class="btn btn-primary" asp-action="Create">Tạo hợp đồng</a></div>
-<div class="mb-2">
-    <a asp-action="Index" class="me-3">Tất cả</a>
-    @foreach (var s in Enum.GetValues<ContractStatus>()) { <a asp-action="Index" asp-route-status="@s" class="me-3">@s.Label()</a> }
+@model Paged<Contract>
+@{ ViewData["Title"] = T("Hợp đồng thuê"); var q = Context.Request.Query; }
+<div class="page-head">
+    <h4>@T("Hợp đồng thuê")</h4>
+    @if (Me.Has(P.ContractsEdit)) { <a class="btn btn-primary" asp-action="Create" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Tạo hợp đồng")</a> }
 </div>
-<div class="table-responsive"><table class="table table-hover bg-white">
-    <tr><th>Số HĐ</th><th>Khách hàng</th><th>Thời hạn</th><th>Tiền thuê/tháng</th><th>Tiền cọc</th><th>Trạng thái</th></tr>
-    @foreach (var c in Model)
-    { <tr><td><a asp-action="Details" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Customer!.Name</td><td>@c.StartDate.D() - @c.EndDate.D()</td><td>@c.MonthlyTotal.Money()</td><td>@c.Deposit.Money()</td><td>@c.Status.Label()</td></tr> }
-</table></div>
+<form method="get" class="filters">
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Số hợp đồng, khách hàng...")" data-page-search />
+    <select name="status" asp-items="Ui.Options<ContractStatus>()" class="form-select"><option value="">@T("Mọi trạng thái")</option></select>
+    <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="contracts">
+        <thead><tr><th data-col="no">@T("Số hợp đồng")</th><th data-col="b">@T("Tòa nhà")</th><th data-col="cus">@T("Khách hàng")</th><th data-col="term">@T("Thời hạn")</th>
+            <th data-col="rent" class="text-end">@T("Tiền thuê/tháng")</th><th data-col="dep" class="text-end">@T("Tiền cọc")</th><th data-col="st">@T("Trạng thái")</th></tr></thead>
+        <tbody>
+        @foreach (var c in Model.Items)
+        {
+            var cls = c.Status switch { ContractStatus.Active => "success", ContractStatus.Draft => "warning", ContractStatus.Terminated => "secondary", _ => "light" };
+            <tr><td><a asp-action="Details" asp-route-id="@c.Id" class="fw-semibold">@c.Number</a></td><td>@c.Building?.Code</td><td>@c.Customer!.Name</td>
+                <td class="text-nowrap">@c.StartDate.D() – @c.EndDate.D()</td><td class="text-end text-nowrap">@c.MonthlyTotal.Money()</td>
+                <td class="text-end text-nowrap">@c.Deposit.Money()</td><td><span class="badge text-bg-@cls badge-status">@c.Status.Label()</span></td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="7" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

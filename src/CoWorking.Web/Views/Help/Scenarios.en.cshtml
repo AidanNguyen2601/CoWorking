@@ -1,0 +1,122 @@
+@{ ViewData["Title"] = "Business scenarios"; var pw = CoWorking.Web.Data.DemoData.DemoPassword; }
+<div class="help-content" style="max-width:1100px">
+<h4>Business scenarios</h4>
+<p class="lead">End-to-end real-world situations you can follow on the demo data. Each lists the role, the steps and the expected result.</p>
+
+<div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">Demo accounts</h5>
+    <p class="small">Available when <code>SEED_DEMO=true</code> or after "Load demo data" in System settings. Shared password: <code>@pw</code> (<code>admin</code> has its own password).</p>
+    <table class="table table-sm mb-0">
+        <tr><th>Account</th><th>Role</th><th>Permission group</th><th>Data scope</th><th>Overrides</th></tr>
+        <tr><td><code>admin</code></td><td>Administrator</td><td>System administrator</td><td>All buildings</td><td></td></tr>
+        <tr><td><code>sales.hcm</code></td><td>Sales</td><td>Sales</td><td>CW-Q1, CW-Q3</td><td></td></tr>
+        <tr><td><code>letan.q1</code></td><td>Reception</td><td>Reception</td><td>CW-Q1</td><td>Granted: Standard reports</td></tr>
+        <tr><td><code>letan.hn</code></td><td>Reception</td><td>Reception</td><td>CW-HN</td><td></td></tr>
+        <tr><td><code>ketoan</code></td><td>Accountant</td><td>Accountant</td><td>All buildings</td><td>Revoked: Void invoice</td></tr>
+        <tr><td><code>quanly.hn</code></td><td>Branch manager</td><td>Branch manager</td><td>CW-HN</td><td></td></tr>
+    </table>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">The demo data</h5>
+    <ul class="mb-0">
+        <li>3 buildings: <b>CW-Q1</b>, <b>CW-Q3</b> (Ho Chi Minh City) and <b>CW-HN</b> (Hanoi); each has a 40-seat hot desk area, 24 dedicated desks, 4 private offices, 2 meeting rooms, an event hall and a virtual office plan.</li>
+        <li>30 customers, about 23 contracts in every status: active, expiring within 30 days, terminated early, draft, cancelled.</li>
+        <li>About 4 months of bookings plus the next 2 weeks.</li>
+        <li>Invoices for the last 4 periods: older ones fully paid; recent ones partly paid, unpaid and <b>overdue</b>. The current month is <b>not invoiced</b> yet — for scenario 4.</li>
+        <li>18 support tickets, 6 T-SQL datasets, 5 dynamic reports, a default dashboard including dataset widgets.</li>
+    </ul>
+</div></div>
+
+<h2>1. A company leases a private office for 12 months</h2>
+<p><b>Role:</b> Sales (<code>sales.hcm</code>).</p>
+<ol>
+    <li><b>Customers</b> (<kbd>g</kbd> <kbd>c</kbd>) → Add: a new company with phone and tax code.</li>
+    <li>On the customer page → <b>Create contract</b>: building CW-Q3, starting the 1st of next month, 12 months, 2 months' deposit.</li>
+    <li>Add space <b>PO-204</b>, 1 unit, empty price (list price) or a negotiated price.</li>
+    <li><b>Activate</b>. <i>Result:</i> status Active.</li>
+    <li>Create another contract for PO-204 in the same period → Activate. <i>Result:</i> blocked, "0 units free".</li>
+    <li>Spaces of CW-HN are not offered — <code>sales.hcm</code> has no access to that building.</li>
+</ol>
+
+<h2>2. A walk-in customer books a meeting room by the hour</h2>
+<p><b>Role:</b> Reception Q1 (<code>letan.q1</code>).</p>
+<ol>
+    <li><b>Bookings</b> (<kbd>g</kbd> <kbd>o</kbd>) → Book: customer "Ngô Thanh Mai", space <b>CW-Q1 · MR-101</b>, hourly, tomorrow 19:00–20:30 (outside the demo slots).</li>
+    <li><i>Result:</i> 2 hours × 200,000 ₫ = 400,000 ₫ (rounded up to whole hours).</li>
+    <li>Book the same room 20:00–21:00 for someone else. <i>Result:</i> blocked, "0 units free".</li>
+    <li>When the customer arrives: <b>Check in</b>; when leaving: <b>Check out</b>.</li>
+    <li>Cancel a booking that is not invoiced: <b>Cancel</b>. Invoiced bookings cannot be cancelled.</li>
+</ol>
+
+<h2>3. Record extra services</h2>
+<p><b>Role:</b> Reception.</p>
+<ol>
+    <li><b>Record service usage</b> (<kbd>g</kbd> <kbd>u</kbd>): customer "Công ty TNHH Phần mềm Sao Mai", CW-Q1, "In màu A4" (colour print), quantity 120.</li>
+    <li><i>Result:</i> a new row not yet invoiced — it goes into the next period invoice.</li>
+</ol>
+
+<h2>4. Month end: generate invoices and collect payments</h2>
+<p><b>Role:</b> Accountant (<code>ketoan</code>).</p>
+<ol>
+    <li><b>Invoices</b> (<kbd>g</kbd> <kbd>i</kbd>) → choose the <b>current month</b> → <b>Generate period invoices</b>. <i>Result:</i> one invoice per customer per building: rent (pro-rated for partial months) + bookings + services + 10% VAT.</li>
+    <li>Generate the same period again. <i>Result:</i> "0 invoices" — no double charging.</li>
+    <li>Open an invoice → <b>Record payment</b> of 50% by bank transfer. <i>Result:</i> "Partly paid".</li>
+    <li>Pay the rest in cash. <i>Result:</i> "Paid"; see the <b>Payment journal</b> (<kbd>g</kbd> <kbd>y</kbd>).</li>
+    <li>The <b>Void</b> button does not appear: <code>ketoan</code> has Void <b>revoked</b>. Sign in as <code>admin</code> to void.</li>
+</ol>
+
+<h2>5. Early termination</h2>
+<ol>
+    <li>Open the active contract of "Công ty TNHH Phần mềm Sao Mai" (PO-101) → termination date = today → <b>Terminate</b>.</li>
+    <li>If this month is already invoiced (scenario 4) the system warns that days after termination were charged.</li>
+    <li><code>admin</code> voids that invoice (if unpaid) and generates the period again. <i>Result:</i> rent only up to the termination date; PO-101 is free from the next day.</li>
+</ol>
+
+<h2>6. Receivables and overdue invoices</h2>
+<ol>
+    <li>Dashboard: "Receivables" and "Overdue invoices" widgets.</li>
+    <li><b>Standard reports</b> → <b>Receivables ageing</b>: per customer, not due / 1–30 / 31–60 / 61–90 / over 90 days.</li>
+    <li><b>Overdue invoices</b> → <b>Export CSV</b> for the collections team.</li>
+</ol>
+
+<h2>7. Handling support tickets</h2>
+<p><b>Role:</b> Reception Hanoi (<code>letan.hn</code>): only CW-HN tickets are visible; urgent open tickets come first. Move a "New" ticket to "In progress", then "Done".</p>
+
+<h2>8. Branch permissions (data scope)</h2>
+<ol>
+    <li>Sign in as <code>quanly.hn</code>: dashboard, contracts, invoices and reports show CW-HN only; no Administration menu.</li>
+    <li>Sign in as <code>letan.q1</code>: the <b>Standard reports</b> menu is there although the Reception group lacks it — a per-user grant.</li>
+    <li><code>admin</code> → <b>Users</b> → <code>letan.hn</code> → add CW-Q1 to the data scope → Save. <i>Result:</i> within a minute <code>letan.hn</code> sees Q1 data, no re-login needed.</li>
+    <li><b>Permission groups</b> → create "Intern" with "Select all View" → assign to a new user: they can view but get no add/edit buttons.</li>
+    <li><b>Lock</b> a signed-in user. <i>Result:</i> signed out on their next action.</li>
+</ol>
+
+<h2>9. Build a dynamic report from T-SQL and put it on the dashboard</h2>
+<ol>
+    <li><b>T-SQL datasets</b> (<kbd>g</kbd> <kbd>q</kbd>) → New dataset "Contracts by status":
+        <pre class="bg-body-tertiary p-2 rounded small"><code>SELECT CASE k.Status WHEN 0 THEN N'Draft' WHEN 1 THEN N'Active'
+            WHEN 2 THEN N'Terminated' ELSE N'Cancelled' END AS [Status],
+       COUNT(*) AS [Contracts]
+FROM Contracts k
+GROUP BY k.Status</code></pre></li>
+    <li><b>Test run</b> → <b>Save</b>. Try <code>DELETE FROM Contracts</code> → rejected.</li>
+    <li><b>New report</b>: horizontal bar, label column <code>Status</code>, value column <code>Contracts</code>, visible to the "Sales" group only.</li>
+    <li>Dashboard → Customize → Add widget → From dataset → pick it, chart Column → Add.</li>
+    <li>As <code>quanly.hn</code> the same report counts CW-HN contracts only — the query has no condition; SQL Server enforces the data scope (Row-Level Security).</li>
+</ol>
+
+<h2>10. Personalise appearance and dashboard</h2>
+<ol>
+    <li>Appearance settings (<kbd>g</kbd> <kbd>a</kbd>): top menu, dark mode, green, large font, 50 rows per page → Save.</li>
+    <li>Invoices: hide "Issue date", drag "Outstanding" before "Total", widen "Customer". Reload — the layout is kept.</li>
+    <li><kbd>Alt</kbd>+<kbd>M</kbd> collapses the menu, <kbd>Alt</kbd>+<kbd>[</kbd> collapses groups, <kbd>?</kbd> shows shortcuts.</li>
+</ol>
+
+<h2>11. Trace actions in the audit log</h2>
+<ol>
+    <li><code>admin</code> → <b>Audit log</b> (<kbd>g</kbd> <kbd>l</kbd>).</li>
+    <li>Filter action "Edit", entity "Contract" → <i class="bi bi-eye"></i>: Status Active → Terminated, EndDate old → new, who, when, IP.</li>
+    <li>Filter "Failed sign-in" to spot password guessing.</li>
+</ol>
+</div>

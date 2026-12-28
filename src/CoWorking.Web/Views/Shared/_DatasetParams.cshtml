@@ -1,0 +1,18 @@
+@model ReportDataset
+@{
+    var ps = DatasetRunner.ParseParams(Model.Parameters);
+    var values = ViewData["Values"] as Dictionary<string, string?> ?? [];
+}
+@if (ps.Count > 0)
+{
+    <form method="get" class="filters d-print-none">
+        @foreach (var p in ps)
+        {
+            var v = values.GetValueOrDefault(p.Name) is { Length: > 0 } given ? given : DatasetRunner.ResolveDefault(p);
+            var type = p.Type switch { "date" => "date", "int" or "decimal" => "number", _ => "text" };
+            <div><label class="form-label small mb-0" for="p_@p.Name">@p.Label</label>
+                <input id="p_@p.Name" name="p_@p.Name" type="@type" value="@v" step="@(p.Type == "decimal" ? "any" : null)" class="form-control" /></div>
+        }
+        <button class="btn btn-primary"><i class="bi bi-play-fill"></i> @T("Chạy")</button>
+    </form>
+}

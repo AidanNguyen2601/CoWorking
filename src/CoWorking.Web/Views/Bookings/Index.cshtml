@@ -1,26 +1,58 @@
-@model List<Booking>
-@{ ViewData["Title"] = "Đặt chỗ"; DateTime day = ViewBag.Date; }
-<div class="d-flex justify-content-between mb-2"><h4>Lịch đặt chỗ ngày @day.D()</h4><a class="btn btn-primary" asp-action="Create">Đặt chỗ</a></div>
-<form method="get" class="d-flex gap-2 mb-2" style="max-width:320px">
-    <input type="date" name="date" value="@day.ToString("yyyy-MM-dd")" class="form-control" /><button class="btn btn-outline-secondary">Xem</button>
+@model Paged<Booking>
+@{
+    ViewData["Title"] = T("Đặt chỗ");
+    DateTime from = ViewBag.From, to = ViewBag.To;
+    var canEdit = Me.Has(P.BookingsEdit);
+    var q = Context.Request.Query;
+    var back = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="page-head">
+    <h4>@T("Lịch đặt chỗ") @from.D()@(to > from ? " – " + to.D() : "")</h4>
+    <div class="d-flex gap-2">
+        <a asp-action="Index" asp-route-from="@from.AddDays(-1).Iso()" class="btn btn-outline-secondary" title="@T("Ngày trước")"><i class="bi bi-chevron-left"></i></a>
+        <a asp-action="Index" class="btn btn-outline-secondary">@T("Hôm nay")</a>
+        <a asp-action="Index" asp-route-from="@from.AddDays(1).Iso()" class="btn btn-outline-secondary" title="@T("Ngày sau")"><i class="bi bi-chevron-right"></i></a>
+        @if (canEdit) { <a class="btn btn-primary" asp-action="Create" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Đặt chỗ")</a> }
+    </div>
+</div>
+<form method="get" class="filters">
+    <div><label class="form-label small mb-0">@T("Từ ngày")</label><input type="date" name="from" value="@from.Iso()" class="form-control" /></div>
+    <div><label class="form-label small mb-0">@T("Đến ngày")</label><input type="date" name="to" value="@to.Iso()" class="form-control" /></div>
+    <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select>
+    <select name="status" asp-items="Ui.Options<BookingStatus>()" class="form-select"><option value="">@T("Mọi trạng thái")</option></select>
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Khách, mã không gian...")" data-page-search />
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
 </form>
-<div class="table-responsive"><table class="table bg-white">
-    <tr><th>Bắt đầu</th><th>Kết thúc</th><th>Không gian</th><th>Khách</th><th>Suất</th><th>Thành tiền</th><th>Trạng thái</th><th></th></tr>
-    @foreach (var b in Model)
-    {
-        <tr><td>@b.Start.Dt()</td><td>@b.End.Dt()</td><td>@b.Space!.Code</td><td>@b.Customer!.Name</td><td>@b.Quantity</td><td>@b.Amount.Money()</td><td>@b.Status.Label()</td>
-            <td class="text-end text-nowrap">
-                @if (b.Status == BookingStatus.Confirmed)
-                {
-                    <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" />
-                        <button name="status" value="CheckedIn" class="btn btn-sm btn-success">Nhận chỗ</button>
-                        <button name="status" value="Cancelled" class="btn btn-sm btn-outline-danger">Hủy</button></form>
-                }
-                else if (b.Status == BookingStatus.CheckedIn)
-                {
-                    <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" />
-                        <button name="status" value="Completed" class="btn btn-sm btn-primary">Trả chỗ</button></form>
-                }
-            </td></tr>
-    }
-</table></div>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="bookings">
+        <thead><tr><th data-col="s">@T("Bắt đầu")</th><th data-col="e">@T("Kết thúc")</th><th data-col="b">@T("Tòa nhà")</th><th data-col="sp">@T("Không gian")</th>
+            <th data-col="c">@T("Khách hàng")</th><th data-col="u">@T("Hình thức")</th><th data-col="q" class="text-end">@T("Suất")</th>
+            <th data-col="a" class="text-end">@T("Thành tiền")</th><th data-col="st">@T("Trạng thái")</th><th data-col="inv">@T("Hóa đơn")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var b in Model.Items)
+        {
+            var cls = b.Status switch { BookingStatus.Confirmed => "primary", BookingStatus.CheckedIn => "success", BookingStatus.Completed => "secondary", _ => "light" };
+            <tr><td class="text-nowrap">@b.Start.Dt()</td><td class="text-nowrap">@b.End.Dt()</td><td>@b.Space!.Building!.Code</td><td>@b.Space.Code</td><td>@b.Customer!.Name</td>
+                <td>@b.Unit.Label()</td><td class="text-end">@b.Quantity</td><td class="text-end text-nowrap">@b.Amount.Money()</td>
+                <td><span class="badge text-bg-@cls badge-status">@b.Status.Label()</span></td>
+                <td>@if (b.InvoiceId is int inv && Me.Has(P.InvoicesView)) { <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv"><i class="bi bi-receipt"></i></a> }</td>
+                <td class="text-end text-nowrap">
+                    @if (canEdit && b.Status == BookingStatus.Confirmed)
+                    {
+                        <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" /><input type="hidden" name="returnUrl" value="@back" />
+                            <button name="status" value="CheckedIn" class="btn btn-sm btn-success">@T("Nhận chỗ")</button>
+                            @if (b.InvoiceId is null) { <button name="status" value="Cancelled" class="btn btn-sm btn-outline-danger" data-confirm="@T("Hủy đặt chỗ này?")">@T("Hủy")</button> }
+                        </form>
+                    }
+                    else if (canEdit && b.Status == BookingStatus.CheckedIn)
+                    {
+                        <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" /><input type="hidden" name="returnUrl" value="@back" />
+                            <button name="status" value="Completed" class="btn btn-sm btn-primary">@T("Trả chỗ")</button></form>
+                    }
+                </td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="11" class="empty">@T("Không có đặt chỗ nào.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

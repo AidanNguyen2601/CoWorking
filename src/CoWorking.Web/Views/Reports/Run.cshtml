@@ -1,0 +1,46 @@
+@model TableResult
+@{
+    var info = (ReportInfo)ViewBag.Info;
+    var f = (ReportFilter)ViewBag.Filter;
+    ViewData["Title"] = T(info.Name);
+    ViewData["Page"] = ViewBag.Page;
+    ViewData["GridKey"] = "report-" + info.Key;
+    var exportQuery = Context.Request.QueryString;
+}
+<div class="page-head">
+    <div>
+        <h4>@T(info.Name)</h4>
+        <div class="text-body-secondary small">@T(info.Description)</div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        <a href="@Url.Action("Export", new { id = info.Key })@exportQuery" class="btn btn-outline-primary"><i class="bi bi-filetype-csv"></i> @T("Xuất CSV")</a>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> @T("In")</button>
+        <a asp-action="Index" class="btn btn-link">@T("Danh sách báo cáo")</a>
+    </div>
+</div>
+<form method="get" class="filters d-print-none">
+    @if (info.Filters.HasFlag(FilterKind.Year))
+    {
+        <div><label class="form-label small mb-0">@T("Năm")</label><input type="number" name="year" value="@f.Year" min="2000" max="2100" class="form-control" style="width:110px" /></div>
+    }
+    @if (info.Filters.HasFlag(FilterKind.Range))
+    {
+        <div><label class="form-label small mb-0">@T("Từ ngày")</label><input type="date" name="from" value="@f.From.Iso()" class="form-control" /></div>
+        <div><label class="form-label small mb-0">@T("Đến ngày")</label><input type="date" name="to" value="@f.To.Iso()" class="form-control" /></div>
+    }
+    @if (info.Filters.HasFlag(FilterKind.AsOf))
+    {
+        <div><label class="form-label small mb-0">@T("Tại ngày")</label><input type="date" name="asOf" value="@f.AsOf.Iso()" class="form-control" /></div>
+    }
+    @if (info.Filters.HasFlag(FilterKind.Days))
+    {
+        <div><label class="form-label small mb-0">@T("Trong số ngày tới")</label>
+            <select name="days" class="form-select">@foreach (var d in new[] { 30, 60, 90, 180 }) { <option value="@d" selected="@(d == f.Days)">@d</option> }</select></div>
+    }
+    @if (info.Filters.HasFlag(FilterKind.Building))
+    {
+        <div><label class="form-label small mb-0">@T("Tòa nhà")</label><select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select></div>
+    }
+    <button class="btn btn-primary"><i class="bi bi-play-fill"></i> @T("Xem báo cáo")</button>
+</form>
+<partial name="_ResultTable" model="Model" view-data="ViewData" />

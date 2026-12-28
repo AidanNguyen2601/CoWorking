@@ -1,0 +1,61 @@
+@model PermissionGroup
+@{
+    ViewData["Title"] = Model.Id == 0 ? T("Thêm nhóm quyền") : T("Nhóm quyền") + " " + Model.Name;
+    var has = Model.Permissions.Select(p => p.Permission).ToHashSet();
+    var members = (List<AppUser>)ViewBag.Members;
+    var maxActions = P.Features.Max(f => f.Actions.Length);
+}
+<form method="post">
+<div class="page-head">
+    <h4>@ViewData["Title"]</h4>
+    <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-save"></i> @T("Lưu")</button><a asp-action="Index" class="btn btn-link">@T("Quay lại")</a></div>
+</div>
+@if (ViewBag.Error is string err) { <div class="alert alert-danger">@err</div> }
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card mb-3"><div class="card-body">
+            <label class="form-label" for="name">@T("Tên nhóm quyền")</label>
+            <input id="name" name="name" value="@Model.Name" class="form-control mb-2" maxlength="100" required />
+            <label class="form-label" for="description">@T("Mô tả")</label>
+            <textarea id="description" name="description" class="form-control" rows="2" maxlength="300">@Model.Description</textarea>
+        </div></div>
+        @if (members.Count > 0)
+        {
+            <div class="card"><div class="card-body">
+                <h6 class="card-title">@T("Thành viên") (@members.Count)</h6>
+                @foreach (var u in members) { <a asp-controller="Users" asp-action="Edit" asp-route-id="@u.Id" class="badge text-bg-light border me-1 mb-1 text-decoration-none">@u.UserName</a> }
+            </div></div>
+        }
+    </div>
+    <div class="col-xl-8">
+        <div class="card"><div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h6 class="card-title mb-0">@T("Ma trận quyền: tính năng × thao tác")</h6>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.querySelectorAll('.perm-matrix input').forEach(c=>c.checked=true)">@T("Chọn hết")</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.querySelectorAll('.perm-matrix input').forEach(c=>c.checked=false)">@T("Bỏ hết")</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="document.querySelectorAll('.perm-matrix input[value$=&quot;.View&quot;]').forEach(c=>c.checked=true)">@T("Chọn mọi quyền Xem")</button>
+                </div>
+            </div>
+            <table class="table perm-matrix align-middle">
+                @foreach (var f in P.Features)
+                {
+                    <tr>
+                        <th class="text-nowrap">
+                            <div class="form-check"><input type="checkbox" class="form-check-input" id="f-@f.Name.GetHashCode()" onchange="this.closest('tr').querySelectorAll('td input').forEach(c=>c.checked=this.checked)" />
+                                <label class="form-check-label" for="f-@f.Name.GetHashCode()">@T(f.Name)</label></div>
+                        </th>
+                        @foreach (var (code, action) in f.Actions)
+                        {
+                            <td><div class="form-check"><input class="form-check-input" type="checkbox" name="permissions" value="@code" id="p-@code" checked="@has.Contains(code)" />
+                                <label class="form-check-label" for="p-@code">@T(action)</label></div></td>
+                        }
+                        @for (var i = f.Actions.Length; i < maxActions; i++) { <td></td> }
+                    </tr>
+                }
+            </table>
+        </div></div>
+    </div>
+</div>
+<partial name="_RowVersion" model="Model" />
+</form>

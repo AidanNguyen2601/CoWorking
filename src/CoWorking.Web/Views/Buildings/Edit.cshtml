@@ -1,10 +1,14 @@
 @model Building
-@{ ViewData["Title"] = "Cập nhật"; }
-<form method="post" style="max-width:640px" class="card card-body">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control mb-2" />
-    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
-    <label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control mb-2" />
-    <label asp-for="Floors" class="form-label"></label><input asp-for="Floors" class="form-control mb-2" />
-    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+@{ ViewData["Title"] = Model.Id == 0 ? T("Thêm tòa nhà") : T("Sửa tòa nhà"); }
+<form method="post" style="max-width:640px" class="card"><div class="card-body">
+    <h5 class="card-title">@ViewData["Title"]</h5>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger small"></span></div>
+        <div class="col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+        <div class="col-md-9"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /><span asp-validation-for="Address" class="text-danger small"></span></div>
+        <div class="col-md-3"><label asp-for="Floors" class="form-label"></label><input asp-for="Floors" class="form-control" /><span asp-validation-for="Floors" class="text-danger small"></span></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">@T("Lưu")</button> <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a></div>
+</div><partial name="_RowVersion" model="Model" />
 </form>

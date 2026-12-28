@@ -1,13 +1,17 @@
 @model Customer
-@{ ViewData["Title"] = "Cập nhật"; }
-<form method="post" style="max-width:640px" class="card card-body">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<CustomerType>()" class="form-select mb-2"></select>
-    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
-    <label asp-for="TaxCode" class="form-label"></label><input asp-for="TaxCode" class="form-control mb-2" />
-    <label asp-for="ContactName" class="form-label"></label><input asp-for="ContactName" class="form-control mb-2" />
-    <label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control mb-2" />
-    <label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control mb-2" />
-    <label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control mb-2" />
-    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+@{ ViewData["Title"] = Model.Id == 0 ? T("Thêm khách hàng") : T("Sửa khách hàng"); }
+<form method="post" style="max-width:820px" class="card"><div class="card-body">
+    <h5 class="card-title">@ViewData["Title"]</h5>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-4"><label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<CustomerType>()" class="form-select"></select></div>
+        <div class="col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="TaxCode" class="form-label"></label><input asp-for="TaxCode" class="form-control" /><span asp-validation-for="TaxCode" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="ContactName" class="form-label"></label><input asp-for="ContactName" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /><span asp-validation-for="Phone" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" /></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">@T("Lưu")</button> <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a></div>
+</div><partial name="_RowVersion" model="Model" />
 </form>

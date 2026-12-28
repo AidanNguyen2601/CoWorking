@@ -1,12 +1,26 @@
-@model List<RevenueRow>
-@{ ViewData["Title"] = "Báo cáo"; int year = ViewBag.Year; }
-<h4>Doanh thu năm @year</h4>
-<form method="get" class="d-flex gap-2 mb-2" style="max-width:380px">
-    <input type="number" name="year" value="@year" class="form-control" /><button class="btn btn-outline-secondary">Xem</button>
-    <a class="btn btn-outline-primary text-nowrap" asp-action="Export" asp-route-year="@year">Xuất CSV</a>
-</form>
-<table class="table bg-white" style="max-width:640px">
-    <tr><th>Kỳ</th><th class="text-end">Phải thu (gồm VAT)</th><th class="text-end">Đã thu</th></tr>
-    @foreach (var r in Model) { <tr><td>@r.Period</td><td class="text-end">@r.Billed.Money()</td><td class="text-end">@r.Collected.Money()</td></tr> }
-    <tr class="fw-bold"><td>Tổng</td><td class="text-end">@Model.Sum(x => x.Billed).Money()</td><td class="text-end">@Model.Sum(x => x.Collected).Money()</td></tr>
-</table>
+@model ReportInfo[]
+@{ ViewData["Title"] = T("Báo cáo chuẩn"); }
+<div class="page-head">
+    <div>
+        <h4>@T("Báo cáo chuẩn")</h4>
+        <div class="text-body-secondary small">@T("{0} báo cáo dựng sẵn. Số liệu tự giới hạn theo vùng dữ liệu (tòa nhà) của bạn.", Model.Length)</div>
+    </div>
+    @if (Me.HasAny(P.ReportsDynamic, P.ReportsDesign)) { <a asp-controller="DynamicReports" asp-action="Index" class="btn btn-outline-primary"><i class="bi bi-table"></i> @T("Báo cáo động")</a> }
+</div>
+@foreach (var g in Model.GroupBy(r => r.Group))
+{
+    <h6 class="text-uppercase text-body-secondary small mt-3">@T(g.Key)</h6>
+    <div class="row g-3">
+        @foreach (var r in g)
+        {
+            <div class="col-md-6 col-xl-4">
+                <a asp-action="Run" asp-route-id="@r.Key" class="card h-100 text-decoration-none text-body">
+                    <div class="card-body">
+                        <div class="fw-semibold mb-1"><i class="bi bi-clipboard-data me-2" style="color:var(--app-primary)"></i>@T(r.Name)</div>
+                        <div class="small text-body-secondary">@T(r.Description)</div>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+}

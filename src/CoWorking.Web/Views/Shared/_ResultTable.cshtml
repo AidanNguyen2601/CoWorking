@@ -1,0 +1,60 @@
+@model TableResult
+@{
+    var page = ViewData["Page"] as Paged<object?[]>;
+    var rows = page?.Items ?? Model.Rows;
+    var gridKey = ViewData["GridKey"] as string ?? "report";
+    var chart = Model.ChartData();
+    bool IsNum(int i) => Model.Formats[i] is "money" or "int" or "num" or "pct";
+}
+@if (Model.Error is not null)
+{
+    <div class="alert alert-danger"><i class="bi bi-exclamation-octagon me-2"></i><strong>@T("Lỗi khi chạy:")</strong> @Model.Error</div>
+}
+else
+{
+    @if (chart is not null && Model.Rows.Count > 0)
+    {
+        <div class="card mb-3"><div class="card-body">
+            <div class="cw-chart" data-chart='@Json.Serialize(chart)' data-height="300" role="img" aria-label="@Model.Title"></div>
+            @if (Model.Rows.Count > 40) { <div class="small text-body-secondary">@T("Biểu đồ hiển thị 40 dòng đầu; xem đủ trong bảng bên dưới.")</div> }
+        </div></div>
+    }
+    @if (Model.Truncated) { <div class="alert alert-warning py-2">@T("Kết quả bị cắt bớt do vượt giới hạn số dòng.")</div> }
+    <div class="card grid-card"><div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm mb-0 align-middle" data-grid="@gridKey">
+                <thead><tr>
+                    @for (var i = 0; i < Model.Columns.Count; i++)
+                    {
+                        <th data-col="c@(i)" class="@(IsNum(i) ? "text-end" : "")">@Model.Columns[i]</th>
+                    }
+                </tr></thead>
+                <tbody>
+                    @foreach (var r in rows)
+                    {
+                        <tr>
+                            @for (var i = 0; i < Model.Columns.Count; i++)
+                            {
+                                <td class="@(IsNum(i) ? "text-end text-nowrap" : "")">@(Model.Formats[i] == "pct" && r[i] is not null ? Ui.Cell(r[i]) + "%" : Ui.Cell(r[i], Model.Formats[i]))</td>
+                            }
+                        </tr>
+                    }
+                    @if (Model.Rows.Count == 0)
+                    {
+                        <tr><td colspan="@Model.Columns.Count" class="text-center text-body-secondary py-4">@T("Không có dữ liệu.")</td></tr>
+                    }
+                </tbody>
+                @if (Model.Totals is not null && Model.Rows.Count > 0)
+                {
+                    <tfoot><tr class="fw-semibold">
+                        @for (var i = 0; i < Model.Columns.Count; i++)
+                        {
+                            <td class="@(IsNum(i) ? "text-end text-nowrap" : "")">@(Model.Formats[i] == "pct" && Model.Totals[i] is not null ? Ui.Cell(Model.Totals[i]) + "%" : Ui.Cell(Model.Totals[i], Model.Formats[i]))</td>
+                        }
+                    </tr></tfoot>
+                }
+            </table>
+        </div>
+    </div></div>
+    @if (page is not null) { <partial name="_Pager" model="page" /> }
+}

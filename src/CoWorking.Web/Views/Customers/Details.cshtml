@@ -1,0 +1,59 @@
+@model Customer
+@{
+    ViewData["Title"] = Model.Name;
+    var contracts = (List<Contract>)ViewBag.Contracts;
+    var invoices = (List<Invoice>)ViewBag.Invoices;
+    var bookings = (List<Booking>)ViewBag.Bookings;
+    var tickets = (List<Ticket>)ViewBag.Tickets;
+}
+<div class="page-head">
+    <div>
+        <h4>@Model.Name</h4>
+        <div class="text-body-secondary small">@Model.Type.Label() · @Model.Phone @(Model.Email is null ? "" : "· " + Model.Email) @(Model.TaxCode is null ? "" : "· " + T("MST") + " " + Model.TaxCode)</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Me.Has(P.ContractsEdit)) { <a asp-controller="Contracts" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-file-earmark-plus"></i> @T("Tạo hợp đồng")</a> }
+        @if (Me.Has(P.BookingsEdit)) { <a asp-controller="Bookings" asp-action="Create" class="btn btn-outline-primary"><i class="bi bi-calendar-plus"></i> @T("Đặt chỗ")</a> }
+        @if (Me.Has(P.CustomersEdit)) { <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> @T("Sửa")</a> }
+    </div>
+</div>
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">@T("Hợp đồng")</div><div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            @foreach (var c in contracts)
+            {
+                <tr><td><a asp-controller="Contracts" asp-action="Details" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Building?.Code</td><td>@c.StartDate.D() – @c.EndDate.D()</td>
+                    <td class="text-end">@c.MonthlyTotal.Money()</td><td>@c.Status.Label()</td></tr>
+            }
+            @if (contracts.Count == 0) { <tr><td class="empty">@T("Chưa có hợp đồng.")</td></tr> }
+        </table>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">@T("Hóa đơn gần đây")</div><div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            @foreach (var i in invoices)
+            {
+                <tr><td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Period</td>
+                    <td class="text-end">@i.Total.Money()</td><td class="text-end">@i.Outstanding.Money()</td><td>@i.Status.Label()</td></tr>
+            }
+            @if (invoices.Count == 0) { <tr><td class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </table>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">@T("Đặt chỗ gần đây")</div><div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            @foreach (var b in bookings)
+            {
+                <tr><td>@b.Start.Dt()</td><td>@b.Space!.Code</td><td class="text-end">@b.Amount.Money()</td><td>@b.Status.Label()</td></tr>
+            }
+            @if (bookings.Count == 0) { <tr><td class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </table>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-header fw-semibold">@T("Yêu cầu hỗ trợ")</div><div class="card-body p-0">
+        <table class="table table-sm mb-0">
+            @foreach (var t in tickets)
+            {
+                <tr><td>@t.CreatedAt.D()</td><td>@t.Title</td><td>@t.Priority.Label()</td><td>@t.Status.Label()</td></tr>
+            }
+            @if (tickets.Count == 0) { <tr><td class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </table>
+    </div></div></div>
+</div>

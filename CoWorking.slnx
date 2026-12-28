@@ -2,4 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/CoWorking.Web/CoWorking.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CoWorking.Tests/CoWorking.Tests.csproj" />
+  </Folder>
 </Solution>

@@ -1,0 +1,134 @@
+@{ ViewData["Title"] = "Kịch bản nghiệp vụ"; var pw = CoWorking.Web.Data.DemoData.DemoPassword; }
+<div class="help-content" style="max-width:1100px">
+<h4>Kịch bản nghiệp vụ</h4>
+<p class="lead">Các tình huống thực tế từ đầu đến cuối, làm theo được ngay trên dữ liệu mẫu. Mỗi kịch bản ghi rõ vai trò, các bước và kết quả cần thấy.</p>
+
+<div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">Tài khoản mẫu</h5>
+    <p class="small">Có khi bật <code>SEED_DEMO=true</code> hoặc bấm "Nạp dữ liệu mẫu" ở Cài đặt hệ thống. Mật khẩu chung: <code>@pw</code> (tài khoản <code>admin</code> dùng mật khẩu riêng).</p>
+    <table class="table table-sm mb-0">
+        <tr><th>Tài khoản</th><th>Vai trò</th><th>Nhóm quyền</th><th>Vùng dữ liệu</th><th>Quyền riêng</th></tr>
+        <tr><td><code>admin</code></td><td>Quản trị</td><td>Quản trị hệ thống</td><td>Mọi tòa nhà</td><td></td></tr>
+        <tr><td><code>sales.hcm</code></td><td>Kinh doanh</td><td>Kinh doanh</td><td>CW-Q1, CW-Q3</td><td></td></tr>
+        <tr><td><code>letan.q1</code></td><td>Lễ tân</td><td>Lễ tân</td><td>CW-Q1</td><td>Cấp thêm: Báo cáo chuẩn</td></tr>
+        <tr><td><code>letan.hn</code></td><td>Lễ tân</td><td>Lễ tân</td><td>CW-HN</td><td></td></tr>
+        <tr><td><code>ketoan</code></td><td>Kế toán</td><td>Kế toán</td><td>Mọi tòa nhà</td><td>Tước: Hủy hóa đơn</td></tr>
+        <tr><td><code>quanly.hn</code></td><td>Quản lý chi nhánh</td><td>Quản lý chi nhánh</td><td>CW-HN</td><td></td></tr>
+    </table>
+</div></div>
+
+<div class="card mb-3"><div class="card-body">
+    <h5 class="card-title">Bức tranh dữ liệu mẫu</h5>
+    <ul class="mb-0">
+        <li>3 tòa nhà: <b>CW-Q1</b> (CoWork Lê Lợi), <b>CW-Q3</b> (CoWork Võ Văn Tần), <b>CW-HN</b> (CoWork Cầu Giấy); mỗi tòa có khu hot desk 40 ghế, khu bàn cố định 24 bàn, 4 văn phòng riêng, 2 phòng họp, 1 hội trường, gói văn phòng ảo.</li>
+        <li>30 khách hàng (20 doanh nghiệp, 10 cá nhân), khoảng 23 hợp đồng ở đủ trạng thái: hiệu lực, sắp hết hạn trong 30 ngày, đã thanh lý trước hạn, nháp, đã hủy.</li>
+        <li>Khoảng 4 tháng đặt chỗ (phòng họp theo giờ, hot desk theo ngày, hội trường), kèm lịch đặt 2 tuần tới.</li>
+        <li>Hóa đơn 4 kỳ gần nhất: kỳ cũ đã thu đủ; kỳ gần có khoản thu một phần, chưa thu và <b>quá hạn</b>. Kỳ tháng hiện tại <b>chưa lập</b> — dành cho kịch bản 4.</li>
+        <li>18 yêu cầu hỗ trợ, 6 dataset T-SQL, 5 báo cáo động, dashboard mặc định có widget từ dataset.</li>
+    </ul>
+</div></div>
+
+<h2>1. Khách doanh nghiệp thuê văn phòng riêng 12 tháng</h2>
+<p><b>Vai trò:</b> Kinh doanh (<code>sales.hcm</code>). <b>Mục tiêu:</b> ký hợp đồng mới, không bán vượt số suất.</p>
+<ol>
+    <li><b>Khách hàng</b> (<kbd>g</kbd> <kbd>c</kbd>) → Thêm mới: "Công ty TNHH Thử Nghiệm", loại Doanh nghiệp, điện thoại, MST.</li>
+    <li>Trên trang chi tiết khách → <b>Tạo hợp đồng</b>: tòa CW-Q3, từ ngày 1 tháng sau, 12 tháng, tiền cọc 2 tháng.</li>
+    <li>Thêm không gian <b>PO-204</b> (4 người), số suất 1, để trống đơn giá (lấy giá niêm yết) hoặc nhập giá thỏa thuận.</li>
+    <li>Bấm <b>Kích hoạt</b>. <i>Kết quả:</i> trạng thái Hiệu lực.</li>
+    <li>Thử tạo hợp đồng khác cho cùng PO-204, cùng thời gian → Kích hoạt. <i>Kết quả:</i> bị chặn "chỉ còn 0 suất trống".</li>
+    <li>Thử thêm không gian của tòa CW-HN: không có trong danh sách — <code>sales.hcm</code> không có quyền với tòa HN.</li>
+</ol>
+
+<h2>2. Khách vãng lai đặt phòng họp theo giờ</h2>
+<p><b>Vai trò:</b> Lễ tân Q1 (<code>letan.q1</code>).</p>
+<ol>
+    <li><b>Đặt chỗ</b> (<kbd>g</kbd> <kbd>o</kbd>) → Đặt chỗ: khách "Ngô Thanh Mai", không gian <b>CW-Q1 · MR-101</b>, theo giờ, ngày mai 19:00–20:30 (ngoài các khung đã có trong dữ liệu mẫu).</li>
+    <li><i>Kết quả:</i> thành tiền 2 giờ × 200.000 ₫ = 400.000 ₫ (làm tròn lên giờ).</li>
+    <li>Đặt tiếp cùng phòng 20:00–21:00 cho khách khác. <i>Kết quả:</i> bị chặn "Chỉ còn 0 suất trống".</li>
+    <li>Ngày mai khi khách đến: <b>Nhận chỗ</b>; khi về: <b>Trả chỗ</b>.</li>
+    <li>Hủy một đặt chỗ chưa lên hóa đơn: nút <b>Hủy</b>. Đặt chỗ đã lên hóa đơn không hủy được.</li>
+</ol>
+
+<h2>3. Ghi nhận dịch vụ phát sinh</h2>
+<p><b>Vai trò:</b> Lễ tân.</p>
+<ol>
+    <li><b>Ghi nhận dịch vụ</b> (<kbd>g</kbd> <kbd>u</kbd>): khách "Công ty TNHH Phần mềm Sao Mai", tòa CW-Q1, dịch vụ "In màu A4", số lượng 120.</li>
+    <li><i>Kết quả:</i> dòng mới, cột "Đã lên HĐ" trống — sẽ vào hóa đơn kỳ tiếp theo.</li>
+    <li>Sai số lượng? Xóa dòng (chỉ được khi chưa lên hóa đơn) và ghi lại.</li>
+</ol>
+
+<h2>4. Cuối tháng: lập hóa đơn và thu tiền</h2>
+<p><b>Vai trò:</b> Kế toán (<code>ketoan</code>).</p>
+<ol>
+    <li><b>Hóa đơn</b> (<kbd>g</kbd> <kbd>i</kbd>) → chọn kỳ <b>tháng hiện tại</b> → <b>Lập hóa đơn kỳ</b>. <i>Kết quả:</i> mỗi khách tại mỗi tòa một hóa đơn: tiền thuê (tính theo ngày nếu hợp đồng bắt đầu/kết thúc giữa tháng) + đặt chỗ + dịch vụ chưa tính + VAT 10%.</li>
+    <li>Bấm <b>Lập hóa đơn kỳ</b> lần nữa cho cùng kỳ. <i>Kết quả:</i> "Đã lập 0 hóa đơn" — không tính trùng.</li>
+    <li>Mở một hóa đơn → <b>Ghi nhận thu</b> 50% bằng chuyển khoản. <i>Kết quả:</i> trạng thái "Thu một phần", còn nợ giảm.</li>
+    <li>Thu nốt phần còn lại bằng tiền mặt. <i>Kết quả:</i> "Đã thu"; xem ở <b>Nhật ký thu tiền</b> (<kbd>g</kbd> <kbd>y</kbd>).</li>
+    <li>Thử <b>Hủy hóa đơn</b> chưa thu: nút không hiện vì <code>ketoan</code> bị <b>tước</b> quyền Hủy hóa đơn. Đăng nhập <code>admin</code> để hủy; đặt chỗ/dịch vụ trên hóa đơn trở về "chưa lập".</li>
+</ol>
+
+<h2>5. Thanh lý hợp đồng trước hạn</h2>
+<p><b>Vai trò:</b> Kinh doanh, sau đó Kế toán.</p>
+<ol>
+    <li>Mở hợp đồng hiệu lực của "Công ty TNHH Phần mềm Sao Mai" (PO-101) → chọn <b>Ngày thanh lý</b> = hôm nay → <b>Thanh lý</b>.</li>
+    <li>Nếu kỳ tháng này đã lập hóa đơn (kịch bản 4), hệ thống cảnh báo đã tính tiền cả những ngày sau thanh lý.</li>
+    <li>Kế toán (<code>admin</code>) hủy hóa đơn kỳ đó nếu chưa thu, rồi <b>Lập hóa đơn kỳ</b> lại. <i>Kết quả:</i> tiền thuê chỉ tính đến ngày thanh lý; PO-101 trống từ ngày hôm sau.</li>
+</ol>
+
+<h2>6. Theo dõi công nợ và nợ quá hạn</h2>
+<p><b>Vai trò:</b> Kế toán.</p>
+<ol>
+    <li>Dashboard: widget "Công nợ phải thu", "Hóa đơn quá hạn".</li>
+    <li><b>Báo cáo chuẩn</b> → <b>Tuổi nợ phải thu</b>: công nợ từng khách chia nhóm chưa đến hạn / 1–30 / 31–60 / 61–90 / trên 90 ngày.</li>
+    <li><b>Hóa đơn quá hạn</b> → <b>Xuất CSV</b> gửi bộ phận thu hồi nợ.</li>
+    <li>Hóa đơn → tích "Chỉ quá hạn" để xử lý từng hóa đơn.</li>
+</ol>
+
+<h2>7. Xử lý yêu cầu hỗ trợ</h2>
+<p><b>Vai trò:</b> Lễ tân Hà Nội (<code>letan.hn</code>).</p>
+<ol>
+    <li><b>Yêu cầu hỗ trợ</b> (<kbd>g</kbd> <kbd>t</kbd>): chỉ thấy yêu cầu của CW-HN; yêu cầu gấp, chưa xong nằm đầu danh sách.</li>
+    <li>Mở một yêu cầu "Mới" → chuyển "Đang xử lý" → khi xong chuyển "Đã xong".</li>
+    <li>Thêm mới: chỉ chọn được tòa CW-HN.</li>
+</ol>
+
+<h2>8. Phân quyền theo chi nhánh (vùng dữ liệu)</h2>
+<p><b>Vai trò:</b> Quản trị (<code>admin</code>).</p>
+<ol>
+    <li>Đăng nhập <code>quanly.hn</code>: dashboard, hợp đồng, hóa đơn, báo cáo chỉ có số liệu CW-HN; không thấy menu Quản trị.</li>
+    <li>Đăng nhập <code>letan.q1</code>: có menu <b>Báo cáo chuẩn</b> dù nhóm Lễ tân không có — nhờ quyền riêng "Cấp thêm".</li>
+    <li><code>admin</code> → <b>Người dùng</b> → <code>letan.hn</code> → thêm tòa CW-Q1 vào vùng dữ liệu → Lưu. <i>Kết quả:</i> trong vòng 1 phút <code>letan.hn</code> thấy thêm dữ liệu Q1, không cần đăng nhập lại.</li>
+    <li><b>Nhóm quyền</b> → tạo nhóm "Thực tập sinh", chỉ chọn "Chọn mọi quyền Xem" → gán cho một người dùng mới. <i>Kết quả:</i> người đó xem được nhưng không có nút thêm/sửa.</li>
+    <li><b>Khóa</b> một người dùng đang đăng nhập. <i>Kết quả:</i> họ bị đăng xuất ngay ở lần thao tác kế tiếp.</li>
+</ol>
+
+<h2>9. Tạo báo cáo động từ T-SQL và đưa lên dashboard</h2>
+<p><b>Vai trò:</b> Quản trị.</p>
+<ol>
+    <li><b>Dataset T-SQL</b> (<kbd>g</kbd> <kbd>q</kbd>) → Tạo dataset "Số hợp đồng theo trạng thái":
+        <pre class="bg-body-tertiary p-2 rounded small"><code>SELECT CASE k.Status WHEN 0 THEN N'Nháp' WHEN 1 THEN N'Hiệu lực'
+            WHEN 2 THEN N'Đã thanh lý' ELSE N'Đã hủy' END AS [Trạng thái],
+       COUNT(*) AS [Số hợp đồng]
+FROM Contracts k
+GROUP BY k.Status</code></pre></li>
+    <li><b>Chạy thử</b> → <b>Lưu</b>. Thử sửa câu lệnh thành <code>DELETE FROM Contracts</code> → bị chặn ngay.</li>
+    <li><b>Tạo báo cáo</b>: biểu đồ Thanh ngang, cột nhãn <code>Trạng thái</code>, cột giá trị <code>Số hợp đồng</code>, chỉ nhóm "Kinh doanh" được xem.</li>
+    <li>Dashboard → Tùy chỉnh → Thêm widget → Từ dataset → chọn dataset vừa tạo, biểu đồ Cột → Thêm.</li>
+    <li>Đăng nhập <code>quanly.hn</code> xem cùng báo cáo: chỉ đếm hợp đồng CW-HN — câu lệnh không có điều kiện nào, SQL Server tự giới hạn theo vùng dữ liệu (Row-Level Security).</li>
+</ol>
+
+<h2>10. Cá nhân hóa giao diện và dashboard</h2>
+<ol>
+    <li>Cấu hình giao diện (<kbd>g</kbd> <kbd>a</kbd>): menu phía trên, chế độ tối, màu xanh lá, cỡ chữ lớn, 50 dòng/trang → Lưu.</li>
+    <li>Màn hình Hóa đơn: ẩn cột "Ngày lập", kéo cột "Còn nợ" lên trước "Tổng tiền", kéo rộng cột "Khách hàng". Tải lại trang — cấu hình được giữ.</li>
+    <li>Nhấn <kbd>Alt</kbd>+<kbd>M</kbd> thu nhỏ menu, <kbd>Alt</kbd>+<kbd>[</kbd> rút gọn nhóm, <kbd>?</kbd> xem phím tắt.</li>
+    <li>Dashboard → Tùy chỉnh: kéo "Hóa đơn quá hạn" lên đầu, đổi độ rộng 12/12 → Lưu bố cục.</li>
+</ol>
+
+<h2>11. Truy vết bằng nhật ký thao tác</h2>
+<ol>
+    <li>Sau các kịch bản trên, <code>admin</code> → <b>Nhật ký thao tác</b> (<kbd>g</kbd> <kbd>l</kbd>).</li>
+    <li>Lọc thao tác "Sửa", đối tượng "Hợp đồng" → bấm <i class="bi bi-eye"></i>: thấy Status Active → Terminated, EndDate cũ → mới, ai làm, lúc nào, IP.</li>
+    <li>Lọc "Đăng nhập sai" để phát hiện dò mật khẩu.</li>
+</ol>
+</div>

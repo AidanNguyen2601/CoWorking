@@ -1,16 +1,39 @@
-@model List<AppUser>
-@{ ViewData["Title"] = "Người dùng"; }
-<h4>Người dùng</h4>
-<table class="table bg-white">
-    <tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
-    @foreach (var u in Model)
-    { <tr><td>@u.UserName</td><td>@u.FullName</td><td>@u.Role</td><td>@(u.IsActive ? "Hoạt động" : "Đã khóa")</td>
-          <td><form asp-action="Toggle" asp-route-id="@u.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(u.IsActive ? "Khóa" : "Mở")</button></form></td></tr> }
-</table>
-<form asp-action="Create" method="post" class="row g-2">
-    <div class="col-md-3"><input name="userName" class="form-control" placeholder="Tên đăng nhập" required /></div>
-    <div class="col-md-3"><input name="fullName" class="form-control" placeholder="Họ tên" required /></div>
-    <div class="col-md-2"><select name="role" class="form-select">@foreach (var r in Roles.All) { <option>@r</option> }</select></div>
-    <div class="col-md-3"><input name="password" type="password" class="form-control" placeholder="Mật khẩu (từ 8 ký tự)" minlength="8" required /></div>
-    <div class="col-md-1"><button class="btn btn-primary">Thêm</button></div>
+@model Paged<AppUser>
+@{ ViewData["Title"] = T("Người dùng"); var q = Context.Request.Query; }
+<div class="page-head">
+    <h4>@T("Người dùng")</h4>
+    <a asp-action="Edit" class="btn btn-primary" data-hotkey="new"><i class="bi bi-person-plus"></i> @T("Thêm người dùng")</a>
+</div>
+<form method="get" class="filters">
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Tên đăng nhập, họ tên...")" data-page-search />
+    <select name="groupId" asp-items="ViewBag.Groups" class="form-select"><option value="">@T("Mọi nhóm quyền")</option></select>
+    <select name="active" class="form-select"><option value="">@T("Mọi trạng thái")</option><option value="true">@T("Hoạt động")</option><option value="false">@T("Đã khóa")</option></select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
 </form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="users">
+        <thead><tr><th data-col="u">@T("Tên đăng nhập")</th><th data-col="n">@T("Họ tên")</th><th data-col="g">@T("Nhóm quyền")</th><th data-col="s">@T("Vùng dữ liệu")</th>
+            <th data-col="l">@T("Đăng nhập gần nhất")</th><th data-col="st">@T("Trạng thái")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var u in Model.Items)
+        {
+            <tr><td><a asp-action="Edit" asp-route-id="@u.Id" class="fw-semibold">@u.UserName</a></td><td>@u.FullName</td>
+                <td>@foreach (var g in u.Groups) { <span class="badge text-bg-light border me-1">@g.Group!.Name</span> }</td>
+                <td>@(u.AllBuildings ? T("Mọi tòa nhà") : string.Join(", ", u.Buildings.Select(b => b.Building!.Code)))</td>
+                <td class="text-nowrap">@(u.LastLoginAt?.Dt())</td>
+                <td>@if (!u.IsActive) { <span class="badge text-bg-secondary">@T("Đã khóa")</span> }
+                    else if (u.LockoutEnd > DateTime.Now) { <span class="badge text-bg-warning">@T("Tạm khóa")</span> }
+                    else { <span class="badge text-bg-success">@T("Hoạt động")</span> }</td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> @T("Sửa")</a>
+                    @if (u.Id != Me.Id)
+                    {
+                        <form asp-action="Toggle" asp-route-id="@u.Id" method="post" class="d-inline" data-confirm="@(u.IsActive ? T("Khóa người dùng này? Họ sẽ bị đăng xuất ngay.") : T("Mở khóa người dùng này?"))">
+                            <button class="btn btn-sm btn-outline-@(u.IsActive ? "danger" : "success")">@(u.IsActive ? T("Khóa") : T("Mở"))</button></form>
+                    }
+                </td></tr>
+        }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

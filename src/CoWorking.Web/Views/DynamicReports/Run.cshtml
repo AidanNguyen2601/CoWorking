@@ -1,0 +1,22 @@
+@model TableResult
+@{
+    var r = (DynamicReport)ViewBag.Report;
+    var values = (Dictionary<string, string?>)ViewBag.Values;
+    ViewData["Title"] = r.Name;
+    ViewData["Page"] = ViewBag.Page;
+    ViewData["GridKey"] = "dyn-" + r.Id;
+}
+<div class="page-head">
+    <div>
+        <h4>@r.Name</h4>
+        <div class="text-body-secondary small">@r.Description</div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        <a href="@Url.Action("Export", new { id = r.Id })@Context.Request.QueryString" class="btn btn-outline-primary"><i class="bi bi-filetype-csv"></i> @T("Xuất CSV")</a>
+        <button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> @T("In")</button>
+        @if (Me.Has(P.ReportsDesign)) { <a asp-action="Edit" asp-route-id="@r.Id" class="btn btn-outline-secondary"><i class="bi bi-pencil"></i> @T("Thiết kế")</a> }
+        <a asp-action="Index" class="btn btn-link">@T("Danh sách")</a>
+    </div>
+</div>
+<partial name="_DatasetParams" model="r.Dataset" view-data="ViewData" />
+<partial name="_ResultTable" model="Model" view-data="ViewData" />

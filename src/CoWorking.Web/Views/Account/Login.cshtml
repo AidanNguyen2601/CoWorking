@@ -1,10 +1,26 @@
-@{ ViewData["Title"] = "Đăng nhập"; }
-<div class="card mx-auto mt-5" style="max-width:380px"><div class="card-body">
-    <h4 class="mb-3">Đăng nhập</h4>
-    @if (ViewBag.Error is string e) { <div class="alert alert-danger">@e</div> }
-    <form method="post" asp-route-returnUrl="@Context.Request.Query["ReturnUrl"]">
-        <label class="form-label">Tên đăng nhập</label><input name="userName" class="form-control mb-2" required autofocus />
-        <label class="form-label">Mật khẩu</label><input name="password" type="password" class="form-control mb-3" required />
-        <button class="btn btn-primary w-100">Đăng nhập</button>
+@{ ViewData["Title"] = T("Đăng nhập"); }
+<div class="d-flex justify-content-end mb-3">
+    <form asp-action="Language" method="post">
+        <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+        <div class="btn-group btn-group-sm">
+            <button name="lang" value="vi" class="btn @(IsEnglish ? "btn-outline-secondary" : "btn-secondary")">Tiếng Việt</button>
+            <button name="lang" value="en" class="btn @(IsEnglish ? "btn-secondary" : "btn-outline-secondary")">English</button>
+        </div>
     </form>
+</div>
+<div class="card mx-auto mt-4 shadow-sm" style="max-width:400px"><div class="card-body p-4">
+    <div class="text-center mb-3">
+        <i class="bi bi-buildings-fill fs-1" style="color:var(--app-primary)"></i>
+        <h4 class="mt-2 mb-0">CoWorking</h4>
+        <div class="text-body-secondary small">@T("Quản lý cho thuê văn phòng co-working")</div>
+    </div>
+    @if (ViewBag.Error is string e) { <div class="alert alert-danger py-2">@e</div> }
+    <form method="post" asp-route-returnUrl="@Context.Request.Query["ReturnUrl"]">
+        <label class="form-label" for="userName">@T("Tên đăng nhập")</label>
+        <input id="userName" name="userName" class="form-control mb-2" required autofocus autocomplete="username" maxlength="50" />
+        <label class="form-label" for="password">@T("Mật khẩu")</label>
+        <input id="password" name="password" type="password" class="form-control mb-3" required autocomplete="current-password" />
+        <button class="btn btn-primary w-100">@T("Đăng nhập")</button>
+    </form>
+    <p class="small text-body-secondary mt-3 mb-0">@T("Đăng nhập sai 5 lần liên tiếp, tài khoản sẽ tạm khóa 15 phút.")</p>
 </div></div>

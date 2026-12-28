@@ -1,0 +1,27 @@
+@model (List<MenuGroup> Groups, bool Dropup)
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+}
+<ul class="hmenu @(Model.Dropup ? "dropup-menu" : "")">
+    @foreach (var g in Model.Groups)
+    {
+        var activeGroup = g.Items.Any(i => i.Controller == controller && i.Action == action);
+        <li class="@(Model.Dropup ? "dropup" : "dropdown")" data-group="@g.Key">
+            <button class="hmenu-toggle @(activeGroup ? "active" : "")" data-bs-toggle="dropdown" aria-expanded="false" title="@T(g.Text)">
+                <i class="bi @g.Icon"></i><span class="menu-label">@T(g.Text)</span>
+            </button>
+            <ul class="dropdown-menu">
+                @foreach (var i in g.Items)
+                {
+                    <li>
+                        <a asp-controller="@i.Controller" asp-action="@i.Action" class="dropdown-item d-flex align-items-center gap-2 @(i.Controller == controller && i.Action == action ? "active" : "")" data-shortcut="@i.Shortcut">
+                            <i class="bi @i.Icon"></i><span>@T(i.Text)</span>
+                            @if (i.Shortcut is not null) { <kbd class="ms-auto">g @i.Shortcut</kbd> }
+                        </a>
+                    </li>
+                }
+            </ul>
+        </li>
+    }
+</ul>

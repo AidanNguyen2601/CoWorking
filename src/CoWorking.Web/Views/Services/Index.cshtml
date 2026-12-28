@@ -1,38 +1,48 @@
-@model List<ServiceItem>
-@{ ViewData["Title"] = "Dịch vụ"; var usages = (List<ServiceUsage>)ViewBag.Usages; }
-<div class="row g-3">
-<div class="col-lg-5">
-    <h4>Danh mục dịch vụ</h4>
-    <table class="table bg-white">
-        @foreach (var s in Model)
+@model Paged<ServiceUsage>
+@{
+    ViewData["Title"] = T("Ghi nhận dịch vụ");
+    DateTime from = ViewBag.From, to = ViewBag.To;
+    var canUse = Me.Has(P.ServicesUse);
+    var q = Context.Request.Query;
+}
+<div class="page-head">
+    <h4>@T("Ghi nhận sử dụng dịch vụ")</h4>
+    <a asp-action="Catalog" class="btn btn-outline-secondary"><i class="bi bi-cup-hot"></i> @T("Danh mục dịch vụ")</a>
+</div>
+@if (canUse)
+{
+    <form asp-action="Use" method="post" class="card mb-3"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small">@T("Khách hàng")</label><select name="customerId" asp-items="ViewBag.Customers" class="form-select"></select></div>
+        <div class="col-md-2"><label class="form-label small">@T("Tòa nhà")</label><select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"></select></div>
+        <div class="col-md-3"><label class="form-label small">@T("Dịch vụ")</label><select name="serviceItemId" asp-items="ViewBag.Services" class="form-select"></select></div>
+        <div class="col-md-1"><label class="form-label small">@T("Số lượng")</label><input name="quantity" type="number" min="0.01" step="0.01" value="1" class="form-control" /></div>
+        <div class="col-md-2"><label class="form-label small">@T("Ngày")</label><input name="date" type="date" value="@DateTime.Today.Iso()" max="@DateTime.Today.AddDays(1).Iso()" class="form-control" /></div>
+        <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-plus-lg"></i> @T("Ghi")</button></div>
+    </div></form>
+}
+<form method="get" class="filters">
+    <div><label class="form-label small mb-0">@T("Từ ngày")</label><input type="date" name="from" value="@from.Iso()" class="form-control" /></div>
+    <div><label class="form-label small mb-0">@T("Đến ngày")</label><input type="date" name="to" value="@to.Iso()" class="form-control" /></div>
+    <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select>
+    <select name="billed" class="form-select"><option value="">@T("Tất cả")</option><option value="false">@T("Chưa lên hóa đơn")</option><option value="true">@T("Đã lên hóa đơn")</option></select>
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Khách, dịch vụ...")" data-page-search />
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle" data-grid="usages">
+        <thead><tr><th data-col="d">@T("Ngày")</th><th data-col="b">@T("Tòa nhà")</th><th data-col="c">@T("Khách hàng")</th><th data-col="s">@T("Dịch vụ")</th>
+            <th data-col="q" class="text-end">@T("Số lượng")</th><th data-col="p" class="text-end">@T("Đơn giá")</th><th data-col="a" class="text-end">@T("Thành tiền")</th>
+            <th data-col="inv">@T("Đã lên HĐ")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var u in Model.Items)
         {
-            <tr><td>@s.Name</td><td>@s.Price.Money()/@s.UnitName</td>
-                <td class="text-end">@if (User.IsInRole("Admin")) { <form asp-action="Toggle" asp-route-id="@s.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(s.IsActive ? "Ngưng" : "Mở lại")</button></form> }</td></tr>
+            <tr><td>@u.Date.D()</td><td>@u.Building?.Code</td><td>@u.Customer!.Name</td><td>@u.ServiceItem!.Name</td><td class="text-end">@u.Quantity.Num() @u.ServiceItem.UnitName</td>
+                <td class="text-end text-nowrap">@u.Price.Money()</td><td class="text-end text-nowrap">@((u.Quantity * u.Price).Money())</td>
+                <td>@if (u.InvoiceId is int inv) { if (Me.Has(P.InvoicesView)) { <a asp-controller="Invoices" asp-action="Details" asp-route-id="@inv"><i class="bi bi-check2-square"></i></a> } else { <i class="bi bi-check2-square"></i> } }</td>
+                <td class="text-end">@if (canUse && u.InvoiceId is null) { <form asp-action="Delete" asp-route-id="@u.Id" method="post" data-confirm="@T("Xóa ghi nhận này?")"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form> }</td></tr>
         }
+        @if (Model.Total == 0) { <tr><td colspan="9" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
     </table>
-    @if (User.IsInRole("Admin"))
-    {
-        <form asp-action="Create" method="post" class="d-flex gap-2">
-            <input name="name" class="form-control" placeholder="Tên dịch vụ" required />
-            <input name="unitName" class="form-control" placeholder="Đơn vị" required />
-            <input name="price" type="number" min="0" class="form-control" placeholder="Đơn giá" required />
-            <button class="btn btn-primary">Thêm</button>
-        </form>
-    }
-</div>
-<div class="col-lg-7">
-    <h4>Ghi nhận sử dụng</h4>
-    <form asp-action="Use" method="post" class="row g-2 mb-3">
-        <div class="col-md-4"><select name="customerId" asp-items="ViewBag.Customers" class="form-select"></select></div>
-        <div class="col-md-3"><select name="serviceItemId" asp-items="ViewBag.Services" class="form-select"></select></div>
-        <div class="col-md-2"><input name="quantity" type="number" min="0.01" step="0.01" value="1" class="form-control" /></div>
-        <div class="col-md-2"><input name="date" type="date" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" /></div>
-        <div class="col-md-1"><button class="btn btn-primary">Ghi</button></div>
-    </form>
-    <table class="table table-sm bg-white">
-        <tr><th>Ngày</th><th>Khách</th><th>Dịch vụ</th><th>SL</th><th>Đơn giá</th><th>Đã lên HĐ</th></tr>
-        @foreach (var u in usages)
-        { <tr><td>@u.Date.D()</td><td>@u.Customer!.Name</td><td>@u.ServiceItem!.Name</td><td>@u.Quantity.ToString("0.##")</td><td>@u.Price.Money()</td><td>@(u.InvoiceId == null ? "" : "✓")</td></tr> }
-    </table>
-</div>
-</div>
+</div></div></div>
+<partial name="_Pager" model="Model" />

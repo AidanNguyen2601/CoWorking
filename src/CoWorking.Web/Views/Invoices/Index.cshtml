@@ -1,19 +1,41 @@
-@model List<Invoice>
-@{ ViewData["Title"] = "Hóa đơn"; }
-<h4>Hóa đơn</h4>
-@if (User.IsInRole("Admin") || User.IsInRole("Accountant"))
-{
-    <form asp-action="Generate" method="post" class="d-flex gap-2 mb-2" style="max-width:420px">
-        <input type="month" name="month" value="@DateTime.Today.ToString("yyyy-MM")" class="form-control" required />
-        <button class="btn btn-primary text-nowrap">Lập hóa đơn kỳ</button>
-    </form>
-}
-<div class="mb-2">
-    <a asp-action="Index" class="me-3">Tất cả</a>
-    @foreach (var s in Enum.GetValues<InvoiceStatus>()) { <a asp-action="Index" asp-route-status="@s" class="me-3">@s.Label()</a> }
+@model Paged<Invoice>
+@{ ViewData["Title"] = T("Hóa đơn"); var q = Context.Request.Query; var today = DateTime.Today; }
+<div class="page-head">
+    <h4>@T("Hóa đơn")</h4>
+    @if (Me.Has(P.InvoicesGenerate))
+    {
+        <form asp-action="Generate" method="post" class="d-flex gap-2 align-items-center" data-confirm="@T("Lập hóa đơn cho kỳ đã chọn? Lập lại cùng kỳ không tính trùng.")">
+            <input type="month" name="month" value="@today.AddMonths(-1).ToString("yyyy-MM")" class="form-control" required aria-label="@T("Kỳ")" />
+            <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà (trong vùng)")</option></select>
+            <button class="btn btn-primary text-nowrap"><i class="bi bi-lightning-charge"></i> @T("Lập hóa đơn kỳ")</button>
+        </form>
+    }
 </div>
-<div class="table-responsive"><table class="table table-hover bg-white">
-    <tr><th>Số</th><th>Kỳ</th><th>Khách hàng</th><th>Hạn thu</th><th>Tổng tiền</th><th>Còn nợ</th><th>Trạng thái</th></tr>
-    @foreach (var i in Model)
-    { <tr><td><a asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Period</td><td>@i.Customer!.Name</td><td>@i.DueDate.D()</td><td>@i.Total.Money()</td><td>@i.Outstanding.Money()</td><td>@i.Status.Label()</td></tr> }
-</table></div>
+<form method="get" class="filters">
+    <input type="month" name="period" value="@q["period"]" class="form-control" aria-label="@T("Kỳ")" />
+    <select name="status" asp-items="Ui.Options<InvoiceStatus>()" class="form-select"><option value="">@T("Mọi trạng thái")</option></select>
+    <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select>
+    <div class="form-check align-self-center"><input class="form-check-input" type="checkbox" name="overdue" value="true" id="overdue" @(q["overdue"] == "true" ? "checked" : "") /><label class="form-check-label" for="overdue">@T("Chỉ quá hạn")</label></div>
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Số hóa đơn, khách hàng...")" data-page-search />
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="invoices">
+        <thead><tr><th data-col="no">@T("Số hóa đơn")</th><th data-col="p">@T("Kỳ")</th><th data-col="b">@T("Tòa nhà")</th><th data-col="c">@T("Khách hàng")</th>
+            <th data-col="issue">@T("Ngày lập")</th><th data-col="due">@T("Hạn thu")</th><th data-col="t" class="text-end">@T("Tổng tiền")</th>
+            <th data-col="o" class="text-end">@T("Còn nợ")</th><th data-col="s">@T("Trạng thái")</th></tr></thead>
+        <tbody>
+        @foreach (var i in Model.Items)
+        {
+            var overdue = i.Outstanding > 0 && i.DueDate < today;
+            var cls = i.Status switch { InvoiceStatus.Paid => "success", InvoiceStatus.Partial => "info", InvoiceStatus.Void => "light", _ => overdue ? "danger" : "warning" };
+            <tr><td><a asp-action="Details" asp-route-id="@i.Id" class="fw-semibold">@i.Number</a></td><td>@i.Period</td><td>@i.Building?.Code</td><td>@i.Customer!.Name</td>
+                <td>@i.IssueDate.D()</td><td class="@(overdue ? "text-danger fw-semibold" : "")">@i.DueDate.D()</td>
+                <td class="text-end text-nowrap">@i.Total.Money()</td><td class="text-end text-nowrap">@i.Outstanding.Money()</td>
+                <td><span class="badge text-bg-@cls badge-status">@i.Status.Label()@(overdue ? " · " + T("Quá hạn") : "")</span></td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="9" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

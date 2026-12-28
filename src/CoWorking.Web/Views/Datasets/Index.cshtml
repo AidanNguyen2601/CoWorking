@@ -1,0 +1,30 @@
+@model Paged<ReportDataset>
+@{ ViewData["Title"] = T("Dataset T-SQL"); var usage = (Dictionary<int, int>)ViewBag.Usage; }
+<div class="page-head">
+    <div>
+        <h4>@T("Dataset T-SQL")</h4>
+        <div class="text-body-secondary small">@T("Nguồn dữ liệu của báo cáo động và widget. Chỉ câu lệnh SELECT, chạy bằng tài khoản CSDL chỉ đọc.")</div>
+    </div>
+    <div class="d-flex gap-2"><partial name="_Search" /><a asp-action="Edit" class="btn btn-primary" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Tạo dataset")</a></div>
+</div>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="datasets">
+        <thead><tr><th data-col="n">@T("Tên dataset")</th><th data-col="d">@T("Mô tả")</th><th data-col="p">@T("Tham số")</th><th data-col="u" class="text-end">@T("Số báo cáo dùng")</th>
+            <th data-col="t">@T("Cập nhật")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var d in Model.Items)
+        {
+            <tr><td><a asp-action="Run" asp-route-id="@d.Id" class="fw-semibold">@d.Name</a></td><td class="small">@d.Description</td>
+                <td class="small">@string.Join(", ", DatasetRunner.ParseParams(d.Parameters).Select(p => "@" + p.Name))</td>
+                <td class="text-end">@usage.GetValueOrDefault(d.Id)</td><td class="small text-nowrap">@d.UpdatedAt.Dt() · @d.UpdatedBy</td>
+                <td class="text-end text-nowrap">
+                    <a asp-controller="DynamicReports" asp-action="Edit" asp-route-datasetId="@d.Id" class="btn btn-sm btn-outline-primary" title="@T("Tạo báo cáo từ dataset")"><i class="bi bi-bar-chart"></i></a>
+                    <a asp-action="Edit" asp-route-id="@d.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    <form asp-action="Delete" asp-route-id="@d.Id" method="post" class="d-inline" data-confirm="@T("Xóa dataset này?")"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                </td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="6" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

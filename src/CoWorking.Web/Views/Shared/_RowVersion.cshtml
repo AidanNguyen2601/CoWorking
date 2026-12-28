@@ -1,0 +1,3 @@
+@model Entity
+@* Phiên bản bản ghi lúc mở form — để phát hiện người khác đã sửa trước khi lưu. *@
+@if (Model.Id != 0) { <input type="hidden" name="RowVersion" value="@Convert.ToBase64String(Model.RowVersion)" /> }

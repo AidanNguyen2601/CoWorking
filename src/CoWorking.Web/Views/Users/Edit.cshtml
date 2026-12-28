@@ -1,0 +1,118 @@
+@model AppUser
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? T("Thêm người dùng") : T("Người dùng") + " " + Model.UserName;
+    var allGroups = (List<PermissionGroup>)ViewBag.AllGroups;
+    var allBuildings = (List<Building>)ViewBag.AllBuildings;
+    var groupIds = (ViewBag.PostedGroups as List<int>) ?? Model.Groups.Select(g => g.GroupId).ToList();
+    var buildingIds = (ViewBag.PostedBuildings as List<int>) ?? Model.Buildings.Select(b => b.BuildingId).ToList();
+    var overrides = ((ViewBag.PostedPerms as List<UserPermission>) ?? Model.Permissions).ToDictionary(p => p.Permission, p => p.IsGranted);
+    var fromGroups = allGroups.Where(g => groupIds.Contains(g.Id)).SelectMany(g => g.Permissions.Select(p => p.Permission)).ToHashSet();
+}
+<form method="post">
+<div class="page-head">
+    <h4>@ViewData["Title"]</h4>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary"><i class="bi bi-save"></i> @T("Lưu")</button>
+        <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a>
+    </div>
+</div>
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-xl-4">
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="card-title">@T("Thông tin tài khoản")</h6>
+            <label class="form-label" for="userName">@T("Tên đăng nhập")</label>
+            @if (isNew) { <input id="userName" name="userName" value="@Model.UserName" class="form-control mb-2" maxlength="50" required /> }
+            else { <input id="userName" value="@Model.UserName" class="form-control mb-2" disabled /> }
+            <label class="form-label" for="fullName">@T("Họ tên")</label>
+            <input id="fullName" name="fullName" value="@Model.FullName" class="form-control mb-2" maxlength="100" required />
+            <label class="form-label" for="email">Email</label>
+            <input id="email" name="email" type="email" value="@Model.Email" class="form-control mb-2" maxlength="100" />
+            <label class="form-label" for="newPassword">@(isNew ? T("Mật khẩu (từ 8 ký tự)") : T("Đặt lại mật khẩu (để trống nếu không đổi)"))</label>
+            <input id="newPassword" name="newPassword" type="password" class="form-control mb-2" minlength="8" autocomplete="new-password" @(isNew ? "required" : "") />
+            <div class="form-check form-switch mt-2">
+                <input class="form-check-input" type="checkbox" name="isActive" value="true" id="isActive" checked="@Model.IsActive" />
+                <input type="hidden" name="isActive" value="false" />
+                <label class="form-check-label" for="isActive">@T("Đang hoạt động")</label>
+            </div>
+            @if (!isNew)
+            {
+                <div class="small text-body-secondary mt-2">@T("Đăng nhập gần nhất"): @(Model.LastLoginAt?.Dt() ?? "–")
+                    @if (Model.LockoutEnd > DateTime.Now) { <br /><span class="text-warning">@T("Tạm khóa đến {0} do nhập sai mật khẩu.", Model.LockoutEnd.Value.Dt())</span> }
+                </div>
+            }
+        </div></div>
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="card-title">@T("Nhóm quyền")</h6>
+            @foreach (var g in allGroups)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="groupIds" value="@g.Id" id="grp@(g.Id)" checked="@groupIds.Contains(g.Id)" />
+                    <label class="form-check-label" for="grp@(g.Id)">@g.Name <span class="text-body-secondary small">(@g.Permissions.Count @T("quyền"))</span></label>
+                </div>
+            }
+            <div class="form-text">@T("Một người có thể thuộc nhiều nhóm; quyền là hợp của các nhóm.")</div>
+        </div></div>
+        <div class="card mb-3"><div class="card-body">
+            <h6 class="card-title">@T("Vùng dữ liệu")</h6>
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" name="allBuildings" value="true" id="allBuildings" checked="@Model.AllBuildings"
+                       onchange="document.getElementById('buildingList').hidden = this.checked" />
+                <input type="hidden" name="allBuildings" value="false" />
+                <label class="form-check-label" for="allBuildings">@T("Mọi tòa nhà")</label>
+            </div>
+            <div id="buildingList" hidden="@Model.AllBuildings">
+                @foreach (var b in allBuildings)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="buildingIds" value="@b.Id" id="bld@(b.Id)" checked="@buildingIds.Contains(b.Id)" />
+                        <label class="form-check-label" for="bld@(b.Id)">@b.Code · @b.Name</label>
+                    </div>
+                }
+            </div>
+            <div class="form-text">@T("Người dùng chỉ thấy và thao tác dữ liệu (không gian, hợp đồng, đặt chỗ, hóa đơn, dịch vụ, hỗ trợ, báo cáo) của các tòa nhà được chọn. Danh bạ khách hàng dùng chung.")</div>
+        </div></div>
+        @if (!isNew && Model.LockoutEnd > DateTime.Now)
+        {
+            <button form="unlockForm" class="btn btn-outline-warning w-100 mb-3"><i class="bi bi-unlock"></i> @T("Gỡ khóa tạm")</button>
+        }
+    </div>
+    <div class="col-xl-8">
+        <div class="card"><div class="card-body">
+            <h6 class="card-title">@T("Quyền theo tính năng")</h6>
+            <p class="small text-body-secondary">@T("\"Theo nhóm\" dùng quyền từ nhóm. \"Cấp thêm\" cho riêng người này dù nhóm không có. \"Tước\" bỏ quyền dù nhóm có. Cột Quyền thực tế tính theo nhóm đang chọn khi mở trang.")</p>
+            <div class="table-responsive">
+            <table class="table table-sm perm-matrix">
+                <thead><tr><th>@T("Tính năng")</th><th>@T("Thao tác")</th><th class="text-center">@T("Từ nhóm")</th><th>@T("Quyền riêng")</th><th class="text-center">@T("Quyền thực tế")</th></tr></thead>
+                @foreach (var f in P.Features)
+                {
+                    var first = true;
+                    foreach (var (code, action) in f.Actions)
+                    {
+                        var inGroup = fromGroups.Contains(code);
+                        overrides.TryGetValue(code, out var granted);
+                        var has = overrides.ContainsKey(code);
+                        var effective = has ? granted : inGroup;
+                        <tr>
+                            <td>@(first ? T(f.Name) : "")</td>
+                            <td>@T(action) <span class="text-body-secondary small">@code</span></td>
+                            <td class="text-center">@(inGroup ? "✓" : "–")</td>
+                            <td><select name="perm[@code]" class="form-select form-select-sm">
+                                <option value="" selected="@(!has)">@T("Theo nhóm")</option>
+                                <option value="1" selected="@(has && granted)">@T("Cấp thêm")</option>
+                                <option value="0" selected="@(has && !granted)">@T("Tước")</option>
+                            </select></td>
+                            <td class="text-center">@if (effective) { <i class="bi bi-check-circle-fill text-success"></i> } else { <i class="bi bi-dash-circle text-body-secondary"></i> }</td>
+                        </tr>
+                        first = false;
+                    }
+                }
+            </table>
+            </div>
+        </div></div>
+    </div>
+</div>
+<partial name="_RowVersion" model="Model" />
+</form>
+@if (!isNew) { <form id="unlockForm" asp-action="Unlock" asp-route-id="@Model.Id" method="post"></form> }

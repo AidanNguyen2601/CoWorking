@@ -1,0 +1,34 @@
+@model UiSettings
+@{
+    ViewData["Title"] = T("Cài đặt hệ thống");
+    bool demoLoaded = ViewBag.DemoLoaded;
+    var stats = ((string, int)[])ViewBag.Stats;
+}
+<div class="page-head"><h4>@T("Cài đặt hệ thống")</h4></div>
+<div class="row g-3 mb-3">
+    @foreach (var (label, count) in stats)
+    {
+        <div class="col-6 col-md-3"><div class="card"><div class="card-body py-2"><div class="stat-label">@T(label)</div><div class="fs-5 fw-semibold">@count.Num()</div></div></div></div>
+    }
+</div>
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="card-title mb-0">@T("Giao diện mặc định của hệ thống")</h5>
+        <button form="defaultUi" class="btn btn-primary"><i class="bi bi-save"></i> @T("Lưu mặc định")</button>
+    </div>
+    <p class="small text-body-secondary">@T("Áp dụng cho trang đăng nhập và mọi người dùng chưa tự cấu hình giao diện.")</p>
+    <form id="defaultUi" asp-action="SaveDefaultUi" method="post"><partial name="_UiForm" model="Model" /></form>
+</div></div>
+<div class="card"><div class="card-body">
+    <h5 class="card-title">@T("Dữ liệu mẫu")</h5>
+    @if (demoLoaded)
+    {
+        <p class="mb-0"><i class="bi bi-check-circle text-success me-1"></i>@T("Đã nạp dữ liệu mẫu. Tài khoản mẫu dùng mật khẩu") <code>@CoWorking.Web.Data.DemoData.DemoPassword</code> — @T("xem Kịch bản nghiệp vụ.")</p>
+    }
+    else
+    {
+        <p>@T("Nạp 3 tòa nhà, khoảng 30 khách hàng, hợp đồng ở mọi trạng thái, 4 tháng đặt chỗ, dịch vụ, hóa đơn, thu tiền, yêu cầu hỗ trợ, người dùng mẫu theo nhóm quyền và vùng dữ liệu, dataset và báo cáo động mẫu.")</p>
+        <p class="small text-warning-emphasis">@T("Chỉ dùng cho môi trường thử nghiệm/đào tạo. Tài khoản mẫu có mật khẩu công khai.")</p>
+        <form asp-action="LoadDemo" method="post" data-confirm="@T("Nạp dữ liệu mẫu vào hệ thống?")"><button class="btn btn-outline-primary"><i class="bi bi-database-add"></i> @T("Nạp dữ liệu mẫu")</button></form>
+    }
+</div></div>

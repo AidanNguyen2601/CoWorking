@@ -1,33 +1,73 @@
 @model Contract
-@{ ViewData["Title"] = Model.Number; var canEdit = User.IsInRole("Admin") || User.IsInRole("Sales"); }
-<h4>Hợp đồng @Model.Number <span class="badge bg-secondary">@Model.Status.Label()</span></h4>
-<p>@Model.Customer!.Name · @Model.StartDate.D() - @Model.EndDate.D() · Cọc @Model.Deposit.Money() @Model.Note</p>
-<table class="table bg-white">
-    <tr><th>Không gian</th><th>Số suất</th><th>Đơn giá tháng</th><th>Thành tiền</th><th></th></tr>
+@{
+    ViewData["Title"] = Model.Number;
+    var canEdit = Me.Has(P.ContractsEdit);
+    var canApprove = Me.Has(P.ContractsApprove);
+    var invoices = (List<Invoice>)ViewBag.Invoices;
+    var draft = Model.Status == ContractStatus.Draft;
+}
+<div class="page-head">
+    <div>
+        <h4>@T("Hợp đồng") @Model.Number <span class="badge text-bg-secondary">@Model.Status.Label()</span></h4>
+        <div class="text-body-secondary">
+            <a asp-controller="Customers" asp-action="Details" asp-route-id="@Model.CustomerId">@Model.Customer!.Name</a>
+            · @Model.Building?.Name · @Model.StartDate.D() – @Model.EndDate.D() · @T("Cọc") @Model.Deposit.Money()
+        </div>
+        @if (Model.Note is not null) { <div class="small text-body-secondary">@Model.Note</div> }
+    </div>
+    <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a>
+</div>
+@if (draft)
+{
+    <div class="alert alert-warning py-2 small"><i class="bi bi-info-circle me-1"></i>@T("Hợp đồng nháp chưa chiếm suất và chưa tính tiền. Bước 2/3: thêm không gian thuê. Bước 3/3: kích hoạt (hệ thống kiểm tra còn đủ suất).")</div>
+}
+<div class="card mb-3"><div class="card-body p-0">
+<table class="table mb-0 align-middle">
+    <thead><tr><th>@T("Không gian")</th><th class="text-end">@T("Số suất")</th><th class="text-end">@T("Đơn giá tháng")</th><th class="text-end">@T("Thành tiền")</th><th></th></tr></thead>
     @foreach (var l in Model.Lines)
     {
-        <tr><td>@l.Space!.Code · @l.Space.Name</td><td>@l.Quantity</td><td>@l.MonthlyPrice.Money()</td><td>@((l.Quantity * l.MonthlyPrice).Money())</td>
-            <td>@if (canEdit && Model.Status == ContractStatus.Draft)
+        <tr><td>@l.Space!.Code · @l.Space.Name</td><td class="text-end">@l.Quantity</td><td class="text-end">@l.MonthlyPrice.Money()</td><td class="text-end">@((l.Quantity * l.MonthlyPrice).Money())</td>
+            <td class="text-end">@if (canEdit && draft)
                 {
-                    <form asp-action="RemoveLine" asp-route-id="@Model.Id" method="post"><input type="hidden" name="lineId" value="@l.Id" /><button class="btn btn-sm btn-outline-danger">Xóa</button></form>
+                    <form asp-action="RemoveLine" asp-route-id="@Model.Id" method="post"><input type="hidden" name="lineId" value="@l.Id" /><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
                 }</td></tr>
     }
-    <tr class="fw-bold"><td colspan="3">Tổng/tháng (chưa VAT)</td><td>@Model.MonthlyTotal.Money()</td><td></td></tr>
+    @if (Model.Lines.Count == 0) { <tr><td colspan="5" class="empty">@T("Chưa có không gian thuê.")</td></tr> }
+    <tr class="fw-bold"><td colspan="3">@T("Tổng/tháng (chưa VAT)")</td><td class="text-end">@Model.MonthlyTotal.Money()</td><td></td></tr>
 </table>
-@if (canEdit && Model.Status == ContractStatus.Draft)
+</div></div>
+@if (canEdit && draft)
 {
     <form asp-action="AddLine" asp-route-id="@Model.Id" method="post" class="row g-2 mb-3">
-        <div class="col-md-5"><select name="spaceId" asp-items="ViewBag.Spaces" class="form-select"></select></div>
-        <div class="col-md-2"><input name="quantity" type="number" min="1" value="1" class="form-control" /></div>
-        <div class="col-md-3"><input name="monthlyPrice" type="number" min="0" class="form-control" placeholder="Đơn giá (trống = giá niêm yết)" /></div>
-        <div class="col-md-2"><button class="btn btn-outline-primary">Thêm</button></div>
+        <div class="col-md-6"><select name="spaceId" asp-items="ViewBag.Spaces" class="form-select" aria-label="@T("Không gian")"></select></div>
+        <div class="col-md-2"><input name="quantity" type="number" min="1" value="1" class="form-control" aria-label="@T("Số suất")" /></div>
+        <div class="col-md-2"><input name="monthlyPrice" type="number" min="0" class="form-control" placeholder="@T("Đơn giá (trống = niêm yết)")" aria-label="@T("Đơn giá tháng")" /></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100"><i class="bi bi-plus-lg"></i> @T("Thêm")</button></div>
     </form>
-    <form asp-action="Activate" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-success">Kích hoạt</button></form>
-    <form asp-action="Close" asp-route-id="@Model.Id" method="post" class="d-inline"><button class="btn btn-outline-danger">Hủy nháp</button></form>
 }
-@if (canEdit && Model.Status == ContractStatus.Active)
+<div class="d-flex gap-2 flex-wrap mb-4">
+    @if (canApprove && draft)
+    {
+        <form asp-action="Activate" asp-route-id="@Model.Id" method="post"><button class="btn btn-success"><i class="bi bi-check2-circle"></i> @T("Kích hoạt")</button></form>
+        <form asp-action="Close" asp-route-id="@Model.Id" method="post" data-confirm="@T("Hủy hợp đồng nháp này?")"><button class="btn btn-outline-danger">@T("Hủy nháp")</button></form>
+    }
+    @if (canApprove && Model.Status == ContractStatus.Active)
+    {
+        <form asp-action="Close" asp-route-id="@Model.Id" method="post" class="d-flex gap-2 align-items-center" data-confirm="@T("Thanh lý hợp đồng tại ngày đã chọn?")">
+            <label class="text-nowrap" for="endDate">@T("Ngày thanh lý")</label>
+            <input id="endDate" type="date" name="endDate" class="form-control" value="@DateTime.Today.Iso()" min="@Model.StartDate.Iso()" max="@Model.EndDate.Iso()" required />
+            <button class="btn btn-warning text-nowrap"><i class="bi bi-box-arrow-right"></i> @T("Thanh lý")</button>
+        </form>
+    }
+</div>
+@if (invoices.Count > 0)
 {
-    <form asp-action="Close" asp-route-id="@Model.Id" method="post" class="d-flex gap-2" style="max-width:420px">
-        <input type="date" name="endDate" class="form-control" required /><button class="btn btn-warning text-nowrap">Thanh lý</button>
-    </form>
+    <h5>@T("Hóa đơn có tiền thuê của hợp đồng")</h5>
+    <table class="table table-sm bg-body">
+        <tr><th>@T("Số hóa đơn")</th><th>@T("Kỳ")</th><th class="text-end">@T("Tổng tiền")</th><th class="text-end">@T("Còn nợ")</th><th>@T("Trạng thái")</th></tr>
+        @foreach (var i in invoices)
+        {
+            <tr><td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Period</td><td class="text-end">@i.Total.Money()</td><td class="text-end">@i.Outstanding.Money()</td><td>@i.Status.Label()</td></tr>
+        }
+    </table>
 }

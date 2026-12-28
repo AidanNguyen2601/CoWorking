@@ -1,33 +1,137 @@
-@model DashboardVm
-@{ ViewData["Title"] = "Tổng quan"; }
-<div class="row g-3 mb-3">
-    @foreach (var (label, value) in new[] { ("Đặt chỗ hôm nay", Model.TodayBookings.ToString()), ("Yêu cầu đang mở", Model.OpenTickets.ToString()),
-        ("Công nợ phải thu", Model.Receivable.Money()), ("Đã thu tháng này", Model.CollectedThisMonth.Money()) })
+@model List<WidgetView>
+@{
+    ViewData["Title"] = T("Dashboard");
+    bool edit = ViewBag.Edit;
+    bool isOwn = ViewBag.IsOwn;
+    var sources = (List<WidgetSource>)ViewBag.Sources;
+    var datasets = (List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Datasets;
+    int[] widths = [3, 4, 6, 8, 12];
+}
+<div class="page-head">
+    <div>
+        <h4>@T("Xin chào, {0}", Me.FullName)</h4>
+        <div class="text-body-secondary small">@DateTime.Today.D() · @(isOwn ? T("Bố cục riêng của bạn") : T("Bố cục mặc định của hệ thống"))</div>
+    </div>
+    <div class="d-flex gap-2 d-print-none">
+        @if (edit)
+        {
+            <button class="btn btn-primary d-none" data-save-layout><i class="bi bi-save"></i> @T("Lưu bố cục")</button>
+            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#addWidget"><i class="bi bi-plus-lg"></i> @T("Thêm widget")</button>
+            @if (Me.Has(P.DashboardDefault) && isOwn)
+            {
+                <form asp-action="SaveAsDefault" method="post" data-confirm="@T("Đặt bố cục này làm mặc định cho mọi người chưa tự tùy chỉnh?")"><button class="btn btn-outline-secondary"><i class="bi bi-people"></i> @T("Đặt làm mặc định")</button></form>
+            }
+            @if (isOwn)
+            {
+                <form asp-action="ResetLayout" method="post" data-confirm="@T("Bỏ bố cục riêng và dùng lại bố cục mặc định?")"><button class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> @T("Khôi phục mặc định")</button></form>
+            }
+            <a asp-action="Index" class="btn btn-success"><i class="bi bi-check-lg"></i> @T("Xong")</a>
+        }
+        else
+        {
+            <a asp-action="Index" asp-route-edit="true" class="btn btn-outline-secondary"><i class="bi bi-grid-3x3-gap"></i> @T("Tùy chỉnh dashboard")</a>
+        }
+    </div>
+</div>
+@if (edit)
+{
+    <div class="alert alert-info py-2 small d-print-none"><i class="bi bi-info-circle me-1"></i>@T("Kéo thả widget để sắp xếp, chọn độ rộng ở góc mỗi widget, rồi bấm \"Lưu bố cục\".")</div>
+    @Html.AntiForgeryToken()
+}
+<div class="row g-3 @(edit ? "dash-edit" : "")" data-dashboard>
+    @foreach (var v in Model)
     {
-        <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted">@label</div><div class="fs-4 fw-bold">@value</div></div></div></div>
+        var w = v.Widget;
+        <div class="col-12 col-md-6 col-lg-@w.Width" data-widget="@w.Id" data-width="@w.Width">
+            <div class="card widget">
+                <div class="card-header">
+                    @if (edit) { <i class="bi bi-grip-vertical text-body-secondary"></i> }
+                    @if (v.Link is not null && !edit) { <a href="@v.Link">@v.Title</a> } else { <span>@v.Title</span> }
+                    <div class="widget-tools">
+                        <select class="form-select form-select-sm w-auto" data-width title="@T("Độ rộng")">
+                            @foreach (var x in widths) { <option value="@x" selected="@(x == w.Width)">@(x)/12</option> }
+                        </select>
+                        <form asp-action="RemoveWidget" asp-route-id="@w.Id" method="post"><button class="btn btn-sm btn-outline-danger" title="@T("Xóa widget")"><i class="bi bi-x-lg"></i></button></form>
+                    </div>
+                </div>
+                <div class="card-body">
+                    @if (v.Error is not null)
+                    {
+                        <div class="text-danger small"><i class="bi bi-exclamation-triangle me-1"></i>@v.Error</div>
+                    }
+                    else if (v.Value is not null)
+                    {
+                        <div class="stat-value">@v.Value</div>
+                        <div class="stat-label">@v.Sub</div>
+                    }
+                    else if (v.Table is not null)
+                    {
+                        var chart = v.Table.ChartData();
+                        if (chart is not null && v.Table.Rows.Count > 0)
+                        {
+                            <div class="cw-chart" data-chart='@Json.Serialize(chart)' data-height="220" role="img" aria-label="@v.Title"></div>
+                            <details class="mt-2 small"><summary class="text-body-secondary">@T("Xem bảng số liệu")</summary>
+                                <partial name="_MiniTable" model="v.Table" />
+                            </details>
+                        }
+                        else
+                        {
+                            <partial name="_MiniTable" model="v.Table" />
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    @if (Model.Count == 0)
+    {
+        <div class="col-12"><div class="empty card card-body">@T("Chưa có widget nào. Bấm \"Tùy chỉnh dashboard\" để thêm.")</div></div>
     }
 </div>
-<div class="card mb-3"><div class="card-body">
-    <h5>Tỷ lệ lấp đầy (chỗ ngồi và văn phòng)</h5>
-    @foreach (var o in Model.Occupancy)
-    {
-        <div class="d-flex justify-content-between"><span>@o.Building</span><span>@o.Used/@o.Total suất (@o.Percent%)</span></div>
-        <div class="progress mb-2"><div class="progress-bar" style="width:@(o.Percent)%"></div></div>
-    }
-</div></div>
-<div class="row g-3">
-    <div class="col-lg-6"><div class="card"><div class="card-body">
-        <h5>Hợp đồng hết hạn trong 30 ngày</h5>
-        <table class="table table-sm">
-            @foreach (var c in Model.Expiring)
-            { <tr><td><a asp-controller="Contracts" asp-action="Details" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Customer!.Name</td><td>@c.EndDate.D()</td></tr> }
-        </table>
-    </div></div></div>
-    <div class="col-lg-6"><div class="card"><div class="card-body">
-        <h5>Hóa đơn quá hạn</h5>
-        <table class="table table-sm">
-            @foreach (var i in Model.Overdue)
-            { <tr><td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Customer!.Name</td><td>@i.DueDate.D()</td><td class="text-end">@i.Outstanding.Money()</td></tr> }
-        </table>
-    </div></div></div>
+
+<div class="modal fade" id="addWidget" tabindex="-1" aria-labelledby="addWidgetTitle" aria-hidden="true">
+    <div class="modal-dialog"><div class="modal-content">
+        <form asp-action="AddWidget" method="post">
+            <div class="modal-header"><h5 class="modal-title" id="addWidgetTitle">@T("Thêm widget")</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <ul class="nav nav-pills mb-3" role="tablist">
+                    <li class="nav-item"><button type="button" class="nav-link active" data-bs-toggle="pill" data-bs-target="#wBuilt" onclick="document.getElementById('wKind').value='builtin'">@T("Dựng sẵn")</button></li>
+                    @if (datasets.Count > 0) { <li class="nav-item"><button type="button" class="nav-link" data-bs-toggle="pill" data-bs-target="#wData" onclick="document.getElementById('wKind').value='dataset'">@T("Từ dataset T-SQL")</button></li> }
+                </ul>
+                <input type="hidden" name="kind" id="wKind" value="builtin" />
+                <div class="tab-content">
+                    <div class="tab-pane fade show active" id="wBuilt">
+                        <label class="form-label">@T("Nguồn dữ liệu")</label>
+                        <select name="source" class="form-select mb-2">
+                            @foreach (var g in sources.GroupBy(s => s.Kind))
+                            {
+                                <optgroup label="@g.Key.Label()">
+                                    @foreach (var s in g) { <option value="@s.Key">@T(s.Title)</option> }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="tab-pane fade" id="wData">
+                        <label class="form-label">@T("Dataset")</label>
+                        <select name="datasetId" class="form-select mb-2">
+                            @foreach (var d in datasets) { <option value="@d.Value">@d.Text</option> }
+                        </select>
+                        <div class="row g-2">
+                            <div class="col-6"><label class="form-label small">@T("Cột nhãn (trục X)")</label><input name="labelColumn" class="form-control form-control-sm" placeholder="@T("trống = cột đầu")" /></div>
+                            <div class="col-6"><label class="form-label small">@T("Cột giá trị")</label><input name="valueColumns" class="form-control form-control-sm" placeholder="@T("cách nhau dấu phẩy")" /></div>
+                        </div>
+                        <div class="form-text">@T("Dataset trả về đúng 1 dòng, 1–2 cột sẽ hiển thị như chỉ số. Chọn \"Không có\" biểu đồ để hiện bảng.")</div>
+                    </div>
+                </div>
+                <div class="row g-2 mt-1">
+                    <div class="col-6"><label class="form-label">@T("Biểu đồ")</label><select name="chart" asp-items="Ui.Options<ChartType>()" class="form-select"></select></div>
+                    <div class="col-6"><label class="form-label">@T("Độ rộng")</label>
+                        <select name="width" class="form-select">@foreach (var x in widths) { <option value="@x" selected="@(x == 6)">@(x)/12</option> }</select></div>
+                </div>
+                <label class="form-label mt-2">@T("Tiêu đề (tùy chọn)")</label>
+                <input name="title" class="form-control" maxlength="150" />
+            </div>
+            <div class="modal-footer"><button class="btn btn-primary">@T("Thêm")</button></div>
+        </form>
+    </div></div>
 </div>

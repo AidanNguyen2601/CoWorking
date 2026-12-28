@@ -1,4 +1,9 @@
-<form method="get" class="d-flex gap-2 mb-2" style="max-width:420px">
-    <input name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="Tìm kiếm..." />
-    <button class="btn btn-outline-secondary">Tìm</button>
+@* Ô tìm kiếm giữ nguyên các bộ lọc khác của trang. *@
+<form method="get" class="d-flex gap-2" role="search">
+    @foreach (var k in Context.Request.Query.Where(k => k.Key is not "q" and not "page"))
+    {
+        <input type="hidden" name="@k.Key" value="@k.Value" />
+    }
+    <input name="q" value="@Context.Request.Query["q"]" class="form-control" placeholder="@T("Tìm kiếm...")" data-page-search style="min-width:220px" />
+    <button class="btn btn-outline-secondary"><i class="bi bi-search"></i></button>
 </form>
