@@ -1,0 +1,4 @@
+bin/
+obj/
+.env
+_to_delete/

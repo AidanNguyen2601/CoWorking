@@ -1,0 +1,13 @@
+@model List<Ticket>
+@{ ViewData["Title"] = "Yêu cầu hỗ trợ"; }
+<div class="d-flex justify-content-between mb-2"><h4>Yêu cầu hỗ trợ</h4><a class="btn btn-primary" asp-action="Edit">Thêm mới</a></div>
+<partial name="_Search" />
+<div class="table-responsive"><table class="table table-hover bg-white">
+    <thead><tr><th>Ngày</th><th>Khách</th><th>Tiêu đề</th><th>Mức độ</th><th>Trạng thái</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var x in Model)
+    {
+        <tr><td>@x.CreatedAt.Dt()</td><td>@x.Customer!.Name</td><td>@x.Title</td><td>@x.Priority.Label()</td><td>@x.Status.Label()</td><td class="text-end"><a asp-action="Edit" asp-route-id="@x.Id">Sửa</a></td></tr>
+    }
+    </tbody>
+</table></div>

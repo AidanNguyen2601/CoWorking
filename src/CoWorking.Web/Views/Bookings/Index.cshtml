@@ -1,0 +1,26 @@
+@model List<Booking>
+@{ ViewData["Title"] = "Đặt chỗ"; DateTime day = ViewBag.Date; }
+<div class="d-flex justify-content-between mb-2"><h4>Lịch đặt chỗ ngày @day.D()</h4><a class="btn btn-primary" asp-action="Create">Đặt chỗ</a></div>
+<form method="get" class="d-flex gap-2 mb-2" style="max-width:320px">
+    <input type="date" name="date" value="@day.ToString("yyyy-MM-dd")" class="form-control" /><button class="btn btn-outline-secondary">Xem</button>
+</form>
+<div class="table-responsive"><table class="table bg-white">
+    <tr><th>Bắt đầu</th><th>Kết thúc</th><th>Không gian</th><th>Khách</th><th>Suất</th><th>Thành tiền</th><th>Trạng thái</th><th></th></tr>
+    @foreach (var b in Model)
+    {
+        <tr><td>@b.Start.Dt()</td><td>@b.End.Dt()</td><td>@b.Space!.Code</td><td>@b.Customer!.Name</td><td>@b.Quantity</td><td>@b.Amount.Money()</td><td>@b.Status.Label()</td>
+            <td class="text-end text-nowrap">
+                @if (b.Status == BookingStatus.Confirmed)
+                {
+                    <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" />
+                        <button name="status" value="CheckedIn" class="btn btn-sm btn-success">Nhận chỗ</button>
+                        <button name="status" value="Cancelled" class="btn btn-sm btn-outline-danger">Hủy</button></form>
+                }
+                else if (b.Status == BookingStatus.CheckedIn)
+                {
+                    <form asp-action="SetStatus" method="post" class="d-inline"><input type="hidden" name="id" value="@b.Id" />
+                        <button name="status" value="Completed" class="btn btn-sm btn-primary">Trả chỗ</button></form>
+                }
+            </td></tr>
+    }
+</table></div>

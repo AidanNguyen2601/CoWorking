@@ -1,0 +1,12 @@
+@model List<Contract>
+@{ ViewData["Title"] = "Hợp đồng"; }
+<div class="d-flex justify-content-between mb-2"><h4>Hợp đồng thuê</h4><a class="btn btn-primary" asp-action="Create">Tạo hợp đồng</a></div>
+<div class="mb-2">
+    <a asp-action="Index" class="me-3">Tất cả</a>
+    @foreach (var s in Enum.GetValues<ContractStatus>()) { <a asp-action="Index" asp-route-status="@s" class="me-3">@s.Label()</a> }
+</div>
+<div class="table-responsive"><table class="table table-hover bg-white">
+    <tr><th>Số HĐ</th><th>Khách hàng</th><th>Thời hạn</th><th>Tiền thuê/tháng</th><th>Tiền cọc</th><th>Trạng thái</th></tr>
+    @foreach (var c in Model)
+    { <tr><td><a asp-action="Details" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Customer!.Name</td><td>@c.StartDate.D() - @c.EndDate.D()</td><td>@c.MonthlyTotal.Money()</td><td>@c.Deposit.Money()</td><td>@c.Status.Label()</td></tr> }
+</table></div>

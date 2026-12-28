@@ -1,0 +1,11 @@
+@model Ticket
+@{ ViewData["Title"] = "Cập nhật"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="CustomerId" class="form-label"></label><select asp-for="CustomerId" asp-items="ViewBag.Customers" class="form-select mb-2"></select>
+    <label asp-for="Title" class="form-label"></label><input asp-for="Title" class="form-control mb-2" />
+    <label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control mb-2" rows="4"></textarea>
+    <label asp-for="Priority" class="form-label"></label><select asp-for="Priority" asp-items="Ui.Options<TicketPriority>()" class="form-select mb-2"></select>
+    <label asp-for="Status" class="form-label"></label><select asp-for="Status" asp-items="Ui.Options<TicketStatus>()" class="form-select mb-2"></select>
+    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>

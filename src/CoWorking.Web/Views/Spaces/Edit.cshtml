@@ -1,0 +1,17 @@
+@model Space
+@{ ViewData["Title"] = "Cập nhật"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="BuildingId" class="form-label"></label><select asp-for="BuildingId" asp-items="ViewBag.Buildings" class="form-select mb-2"></select>
+    <label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control mb-2" />
+    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
+    <label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<SpaceType>()" class="form-select mb-2"></select>
+    <label asp-for="Floor" class="form-label"></label><input asp-for="Floor" class="form-control mb-2" />
+    <label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control mb-2" />
+    <label asp-for="Units" class="form-label"></label><input asp-for="Units" class="form-control mb-2" />
+    <label asp-for="HourlyRate" class="form-label"></label><input asp-for="HourlyRate" class="form-control mb-2" />
+    <label asp-for="DailyRate" class="form-label"></label><input asp-for="DailyRate" class="form-control mb-2" />
+    <label asp-for="MonthlyRate" class="form-label"></label><input asp-for="MonthlyRate" class="form-control mb-2" />
+    <div class="form-check mb-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>

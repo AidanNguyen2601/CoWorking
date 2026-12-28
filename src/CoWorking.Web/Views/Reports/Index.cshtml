@@ -1,0 +1,12 @@
+@model List<RevenueRow>
+@{ ViewData["Title"] = "Báo cáo"; int year = ViewBag.Year; }
+<h4>Doanh thu năm @year</h4>
+<form method="get" class="d-flex gap-2 mb-2" style="max-width:380px">
+    <input type="number" name="year" value="@year" class="form-control" /><button class="btn btn-outline-secondary">Xem</button>
+    <a class="btn btn-outline-primary text-nowrap" asp-action="Export" asp-route-year="@year">Xuất CSV</a>
+</form>
+<table class="table bg-white" style="max-width:640px">
+    <tr><th>Kỳ</th><th class="text-end">Phải thu (gồm VAT)</th><th class="text-end">Đã thu</th></tr>
+    @foreach (var r in Model) { <tr><td>@r.Period</td><td class="text-end">@r.Billed.Money()</td><td class="text-end">@r.Collected.Money()</td></tr> }
+    <tr class="fw-bold"><td>Tổng</td><td class="text-end">@Model.Sum(x => x.Billed).Money()</td><td class="text-end">@Model.Sum(x => x.Collected).Money()</td></tr>
+</table>

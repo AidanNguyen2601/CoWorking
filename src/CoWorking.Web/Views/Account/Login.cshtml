@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Đăng nhập"; }
+<div class="card mx-auto mt-5" style="max-width:380px"><div class="card-body">
+    <h4 class="mb-3">Đăng nhập</h4>
+    @if (ViewBag.Error is string e) { <div class="alert alert-danger">@e</div> }
+    <form method="post" asp-route-returnUrl="@Context.Request.Query["ReturnUrl"]">
+        <label class="form-label">Tên đăng nhập</label><input name="userName" class="form-control mb-2" required autofocus />
+        <label class="form-label">Mật khẩu</label><input name="password" type="password" class="form-control mb-3" required />
+        <button class="btn btn-primary w-100">Đăng nhập</button>
+    </form>
+</div></div>

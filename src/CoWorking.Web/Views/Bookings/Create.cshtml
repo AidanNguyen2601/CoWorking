@@ -1,0 +1,12 @@
+@model Booking
+@{ ViewData["Title"] = "Đặt chỗ"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="CustomerId" class="form-label"></label><select asp-for="CustomerId" asp-items="ViewBag.Customers" class="form-select mb-2"></select>
+    <label asp-for="SpaceId" class="form-label"></label><select asp-for="SpaceId" asp-items="ViewBag.Spaces" class="form-select mb-2"></select>
+    <label asp-for="Unit" class="form-label"></label><select asp-for="Unit" asp-items="Ui.Options<BookingUnit>()" class="form-select mb-2"></select>
+    <label asp-for="Start" class="form-label"></label><input type="datetime-local" name="Start" value="@Model.Start.ToString("yyyy-MM-ddTHH:mm")" class="form-control mb-2" required />
+    <label asp-for="End" class="form-label"></label><input type="datetime-local" name="End" value="@Model.End.ToString("yyyy-MM-ddTHH:mm")" class="form-control mb-2" required />
+    <label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" class="form-control mb-3" />
+    <div><button class="btn btn-primary">Đặt chỗ</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>

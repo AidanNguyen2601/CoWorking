@@ -1,0 +1,10 @@
+@model Building
+@{ ViewData["Title"] = "Cập nhật"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control mb-2" />
+    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
+    <label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control mb-2" />
+    <label asp-for="Floors" class="form-label"></label><input asp-for="Floors" class="form-control mb-2" />
+    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>

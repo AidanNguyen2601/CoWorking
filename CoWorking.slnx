@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CoWorking.Web/CoWorking.Web.csproj" />
+  </Folder>
+</Solution>

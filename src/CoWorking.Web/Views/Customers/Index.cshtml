@@ -1,0 +1,13 @@
+@model List<Customer>
+@{ ViewData["Title"] = "Khách hàng"; }
+<div class="d-flex justify-content-between mb-2"><h4>Khách hàng</h4><a class="btn btn-primary" asp-action="Edit">Thêm mới</a></div>
+<partial name="_Search" />
+<div class="table-responsive"><table class="table table-hover bg-white">
+    <thead><tr><th>Tên</th><th>Loại</th><th>MST</th><th>Liên hệ</th><th>Điện thoại</th><th>Email</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var x in Model)
+    {
+        <tr><td>@x.Name</td><td>@x.Type.Label()</td><td>@x.TaxCode</td><td>@x.ContactName</td><td>@x.Phone</td><td>@x.Email</td><td class="text-end"><a asp-action="Edit" asp-route-id="@x.Id">Sửa</a></td></tr>
+    }
+    </tbody>
+</table></div>

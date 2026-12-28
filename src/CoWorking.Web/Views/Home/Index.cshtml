@@ -1,0 +1,33 @@
+@model DashboardVm
+@{ ViewData["Title"] = "Tổng quan"; }
+<div class="row g-3 mb-3">
+    @foreach (var (label, value) in new[] { ("Đặt chỗ hôm nay", Model.TodayBookings.ToString()), ("Yêu cầu đang mở", Model.OpenTickets.ToString()),
+        ("Công nợ phải thu", Model.Receivable.Money()), ("Đã thu tháng này", Model.CollectedThisMonth.Money()) })
+    {
+        <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="text-muted">@label</div><div class="fs-4 fw-bold">@value</div></div></div></div>
+    }
+</div>
+<div class="card mb-3"><div class="card-body">
+    <h5>Tỷ lệ lấp đầy (chỗ ngồi và văn phòng)</h5>
+    @foreach (var o in Model.Occupancy)
+    {
+        <div class="d-flex justify-content-between"><span>@o.Building</span><span>@o.Used/@o.Total suất (@o.Percent%)</span></div>
+        <div class="progress mb-2"><div class="progress-bar" style="width:@(o.Percent)%"></div></div>
+    }
+</div></div>
+<div class="row g-3">
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <h5>Hợp đồng hết hạn trong 30 ngày</h5>
+        <table class="table table-sm">
+            @foreach (var c in Model.Expiring)
+            { <tr><td><a asp-controller="Contracts" asp-action="Details" asp-route-id="@c.Id">@c.Number</a></td><td>@c.Customer!.Name</td><td>@c.EndDate.D()</td></tr> }
+        </table>
+    </div></div></div>
+    <div class="col-lg-6"><div class="card"><div class="card-body">
+        <h5>Hóa đơn quá hạn</h5>
+        <table class="table table-sm">
+            @foreach (var i in Model.Overdue)
+            { <tr><td><a asp-controller="Invoices" asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Customer!.Name</td><td>@i.DueDate.D()</td><td class="text-end">@i.Outstanding.Money()</td></tr> }
+        </table>
+    </div></div></div>
+</div>

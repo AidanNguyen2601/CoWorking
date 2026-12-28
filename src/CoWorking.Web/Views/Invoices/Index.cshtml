@@ -1,0 +1,19 @@
+@model List<Invoice>
+@{ ViewData["Title"] = "Hóa đơn"; }
+<h4>Hóa đơn</h4>
+@if (User.IsInRole("Admin") || User.IsInRole("Accountant"))
+{
+    <form asp-action="Generate" method="post" class="d-flex gap-2 mb-2" style="max-width:420px">
+        <input type="month" name="month" value="@DateTime.Today.ToString("yyyy-MM")" class="form-control" required />
+        <button class="btn btn-primary text-nowrap">Lập hóa đơn kỳ</button>
+    </form>
+}
+<div class="mb-2">
+    <a asp-action="Index" class="me-3">Tất cả</a>
+    @foreach (var s in Enum.GetValues<InvoiceStatus>()) { <a asp-action="Index" asp-route-status="@s" class="me-3">@s.Label()</a> }
+</div>
+<div class="table-responsive"><table class="table table-hover bg-white">
+    <tr><th>Số</th><th>Kỳ</th><th>Khách hàng</th><th>Hạn thu</th><th>Tổng tiền</th><th>Còn nợ</th><th>Trạng thái</th></tr>
+    @foreach (var i in Model)
+    { <tr><td><a asp-action="Details" asp-route-id="@i.Id">@i.Number</a></td><td>@i.Period</td><td>@i.Customer!.Name</td><td>@i.DueDate.D()</td><td>@i.Total.Money()</td><td>@i.Outstanding.Money()</td><td>@i.Status.Label()</td></tr> }
+</table></div>

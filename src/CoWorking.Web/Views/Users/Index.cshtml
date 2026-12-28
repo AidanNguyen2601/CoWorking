@@ -1,0 +1,16 @@
+@model List<AppUser>
+@{ ViewData["Title"] = "Người dùng"; }
+<h4>Người dùng</h4>
+<table class="table bg-white">
+    <tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr>
+    @foreach (var u in Model)
+    { <tr><td>@u.UserName</td><td>@u.FullName</td><td>@u.Role</td><td>@(u.IsActive ? "Hoạt động" : "Đã khóa")</td>
+          <td><form asp-action="Toggle" asp-route-id="@u.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(u.IsActive ? "Khóa" : "Mở")</button></form></td></tr> }
+</table>
+<form asp-action="Create" method="post" class="row g-2">
+    <div class="col-md-3"><input name="userName" class="form-control" placeholder="Tên đăng nhập" required /></div>
+    <div class="col-md-3"><input name="fullName" class="form-control" placeholder="Họ tên" required /></div>
+    <div class="col-md-2"><select name="role" class="form-select">@foreach (var r in Roles.All) { <option>@r</option> }</select></div>
+    <div class="col-md-3"><input name="password" type="password" class="form-control" placeholder="Mật khẩu (từ 8 ký tự)" minlength="8" required /></div>
+    <div class="col-md-1"><button class="btn btn-primary">Thêm</button></div>
+</form>

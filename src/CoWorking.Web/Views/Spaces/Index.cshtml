@@ -1,0 +1,13 @@
+@model List<Space>
+@{ ViewData["Title"] = "Không gian cho thuê"; }
+<div class="d-flex justify-content-between mb-2"><h4>Không gian cho thuê</h4><a class="btn btn-primary" asp-action="Edit">Thêm mới</a></div>
+<partial name="_Search" />
+<div class="table-responsive"><table class="table table-hover bg-white">
+    <thead><tr><th>Tòa</th><th>Mã</th><th>Tên</th><th>Loại</th><th>Tầng</th><th>Suất</th><th>Giá giờ</th><th>Giá ngày</th><th>Giá tháng</th><th>Khai thác</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var x in Model)
+    {
+        <tr><td>@x.Building!.Code</td><td>@x.Code</td><td>@x.Name</td><td>@x.Type.Label()</td><td>@x.Floor</td><td>@x.Units</td><td>@x.HourlyRate.Money()</td><td>@x.DailyRate.Money()</td><td>@x.MonthlyRate.Money()</td><td>@(x.IsActive ? "Có" : "Ngưng")</td><td class="text-end"><a asp-action="Edit" asp-route-id="@x.Id">Sửa</a></td></tr>
+    }
+    </tbody>
+</table></div>

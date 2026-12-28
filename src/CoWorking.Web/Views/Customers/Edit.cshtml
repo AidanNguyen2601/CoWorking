@@ -1,0 +1,13 @@
+@model Customer
+@{ ViewData["Title"] = "Cập nhật"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<CustomerType>()" class="form-select mb-2"></select>
+    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
+    <label asp-for="TaxCode" class="form-label"></label><input asp-for="TaxCode" class="form-control mb-2" />
+    <label asp-for="ContactName" class="form-label"></label><input asp-for="ContactName" class="form-control mb-2" />
+    <label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control mb-2" />
+    <label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control mb-2" />
+    <label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control mb-2" />
+    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>

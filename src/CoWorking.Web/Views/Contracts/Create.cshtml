@@ -1,0 +1,11 @@
+@model Contract
+@{ ViewData["Title"] = "Tạo hợp đồng"; }
+<form method="post" style="max-width:640px" class="card card-body">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <label asp-for="CustomerId" class="form-label"></label><select asp-for="CustomerId" asp-items="ViewBag.Customers" class="form-select mb-2"></select>
+    <label asp-for="StartDate" class="form-label"></label><input asp-for="StartDate" class="form-control mb-2" />
+    <label asp-for="EndDate" class="form-label"></label><input asp-for="EndDate" class="form-control mb-2" />
+    <label asp-for="Deposit" class="form-label"></label><input asp-for="Deposit" class="form-control mb-2" />
+    <label asp-for="Note" class="form-label"></label><input asp-for="Note" class="form-control mb-3" />
+    <div><button class="btn btn-primary">Tạo</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+</form>
