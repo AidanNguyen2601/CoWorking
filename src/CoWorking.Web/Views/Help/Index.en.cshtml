@@ -1,0 +1,166 @@
+@{ ViewData["Title"] = "User guide"; }
+<div class="row g-4">
+<nav class="col-lg-3 d-none d-lg-block">
+    <div class="help-toc card"><div class="card-body small">
+        <div class="fw-semibold mb-2">Contents</div>
+        <ol class="ps-3 mb-0">
+            <li><a href="#start">Getting started</a></li>
+            <li><a href="#ui">Appearance, menu, shortcuts</a></li>
+            <li><a href="#grid">Data tables</a></li>
+            <li><a href="#catalog">Buildings, spaces</a></li>
+            <li><a href="#customers">Customers</a></li>
+            <li><a href="#contracts">Contracts</a></li>
+            <li><a href="#bookings">Bookings</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#invoices">Invoices, payments</a></li>
+            <li><a href="#tickets">Support tickets</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#reports">Standard reports</a></li>
+            <li><a href="#dynamic">Dynamic reports, datasets</a></li>
+            <li><a href="#perms">Permissions</a></li>
+            <li><a href="#audit">Audit log</a></li>
+            <li><a href="#settings">System settings</a></li>
+        </ol>
+        <hr /><a asp-action="Scenarios"><i class="bi bi-signpost-split me-1"></i>Business scenarios</a>
+    </div></div>
+</nav>
+<div class="col-lg-9 help-content">
+<h4>CoWorking user guide</h4>
+<p class="lead">Management system for co-working office rental: spaces, customers, contracts, bookings, services, invoices, receivables, support and reporting.</p>
+
+<h2 id="start">1. Getting started</h2>
+<ul>
+    <li><b>Sign in</b> with the account your administrator created. After 5 wrong passwords in a row the account is locked for 15 minutes; an administrator can unlock it earlier on the Users screen.</li>
+    <li><b>Language</b>: the <i class="bi bi-translate"></i> VI/EN button in the top bar (or on the sign-in page). Your choice is saved to your profile.</li>
+    <li><b>Change password</b>: user menu → Change password. Sessions on other devices are signed out.</li>
+    <li>You only see menus and buttons you have permission for. Ask your administrator if something is missing.</li>
+</ul>
+
+<h2 id="ui">2. Appearance, menu, shortcuts</h2>
+<h3>Appearance settings</h3>
+<p>User menu → <b>Appearance settings</b> (or <kbd>g</kbd> <kbd>a</kbd>):</p>
+<ul>
+    <li><b>Menu position</b>: left, right, top, bottom.</li>
+    <li><b>Mode</b>: light, dark, or follow the operating system. The <i class="bi bi-circle-half"></i> button (<kbd>Alt</kbd>+<kbd>T</kbd>) switches quickly for the current page.</li>
+    <li><b>Primary color</b>, <b>font</b>, <b>font size</b>, <b>density</b> (comfortable/compact) and <b>default rows per page</b>.</li>
+</ul>
+<p>Administrators set the system-wide default in <b>System settings</b>; users without their own settings use it. "Use system default" removes your own settings.</p>
+<h3>Main menu</h3>
+<ul>
+    <li><i class="bi bi-list"></i> button or <kbd>Alt</kbd>+<kbd>M</kbd>: <b>collapse</b> the menu to icons / <b>expand</b> it again.</li>
+    <li>Click a group name to open/close it. <kbd>Alt</kbd>+<kbd>]</kbd> expands all sub-menus, <kbd>Alt</kbd>+<kbd>[</kbd> collapses all (or "Expand all / Collapse all" at the bottom of the menu).</li>
+    <li>The <b>Find a function</b> box filters the menu; <kbd>Enter</kbd> opens the first match.</li>
+    <li>Collapsed state and open groups are remembered in the browser.</li>
+</ul>
+<h3>Keyboard shortcuts</h3>
+<p>Press <kbd>?</kbd> on any page for the full list. Quick navigation: press <kbd>g</kbd> then a second key, e.g. <kbd>g</kbd> <kbd>h</kbd> Contracts, <kbd>g</kbd> <kbd>i</kbd> Invoices, <kbd>g</kbd> <kbd>o</kbd> Bookings. <kbd>/</kbd> focuses the page search box, <kbd>Alt</kbd>+<kbd>N</kbd> clicks the Add button.</p>
+
+<h2 id="grid">3. Data tables</h2>
+<ul>
+    <li><b>Paging</b>: choose 20, 50 or 100 rows per page below the table; filters are kept across pages.</li>
+    <li><b>Show/hide columns</b>: the <i class="bi bi-layout-three-columns"></i> Columns button above the table.</li>
+    <li><b>Reorder</b>: drag a column header to a new position.</li>
+    <li><b>Resize</b>: drag the right edge of a header; double-click the edge for automatic width.</li>
+    <li><i class="bi bi-arrow-counterclockwise"></i> resets the table. Settings are stored per table and per user in this browser.</li>
+</ul>
+
+<h2 id="catalog">4. Buildings and spaces</h2>
+<p>A <b>building</b> is the unit of data scope. A <b>space</b> belongs to a building and is one of 6 types: hot desk, dedicated desk, private office, meeting room, event hall, virtual office.</p>
+<ul>
+    <li><b>Rentable units</b>: how many can be sold at the same time. A 40-seat hot desk area = 40 units; a room = 1. Used to prevent overselling.</li>
+    <li><b>Hourly / daily / monthly price</b>: 0 if not sold that way. Monthly price is for contracts; hourly/daily for bookings.</li>
+    <li>Units cannot be reduced below what is leased/booked from today, and a space with current customers cannot be deactivated.</li>
+</ul>
+
+<h2 id="customers">5. Customers</h2>
+<p>The customer directory (individuals/companies) is shared by all buildings. The customer page summarises contracts, invoices, bookings and tickets within your data scope. Tax codes must be unique.</p>
+
+<h2 id="contracts">6. Lease contracts</h2>
+<p>Lifecycle: <span class="badge text-bg-warning">Draft</span> → <span class="badge text-bg-success">Active</span> → <span class="badge text-bg-secondary">Terminated</span>; a draft can be <span class="badge text-bg-light">Cancelled</span>.</p>
+<ol>
+    <li><b>Create</b>: building, customer, term, deposit. The draft does not hold any units.</li>
+    <li><b>Add spaces</b>: only spaces of that building with a monthly price. Empty price = list price; a negotiated price can be entered.</li>
+    <li><b>Activate</b> (Activate/terminate permission): checks enough units are free for the whole term, counting other contracts and bookings.</li>
+    <li><b>Terminate</b>: pick a date within the term. Rent is charged up to that day. If that period is already invoiced, the system warns so accounting can void and re-generate (when unpaid).</li>
+</ol>
+
+<h2 id="bookings">7. Bookings</h2>
+<ul>
+    <li><b>Hourly</b>: rounded up to whole hours. <b>Daily</b>: every calendar day used is charged.</li>
+    <li>Double booking is blocked when no unit is free (including units leased by contracts). If two people book the last unit at once, only one succeeds.</li>
+    <li>Status: Booked → Checked in → Checked out (Completed); a Booked item can be Cancelled if not yet invoiced.</li>
+</ul>
+
+<h2 id="services">8. Services</h2>
+<p>The <b>service catalog</b> (parking, printing, coffee...) has a unit and price; deactivating a service does not change past records. <b>Record service usage</b>: customer, building, service, quantity, date. The price is fixed when recorded. Records not yet invoiced can be deleted.</p>
+
+<h2 id="invoices">9. Invoices and payments</h2>
+<ul>
+    <li><b>Generate period invoices</b>: pick a month (and optionally a building). Each customer at each building gets one invoice: rent for the period, plus bookings and services not yet invoiced up to the period end. <b>Re-running the same period never double-charges.</b></li>
+    <li>Partial-month rent = monthly price × active days / days in month. VAT and due days are set in <code>appsettings.json</code> (default 10%, 7 days).</li>
+    <li><b>Payments</b>: several per invoice, each with method (cash, bank transfer, card, e-wallet) and collector. Over-payment is rejected.</li>
+    <li><b>Void</b>: only when nothing was paid; its bookings and services return to "not invoiced".</li>
+    <li><b>Payment journal</b> (<kbd>g</kbd> <kbd>y</kbd>): all receipts by date, method, building.</li>
+    <li>Invoices are internal documents that can be printed; they do not replace e-invoices.</li>
+</ul>
+
+<h2 id="tickets">10. Support tickets</h2>
+<p>Customer requests by building, priority (low/normal/high) and status (new/in progress/done). Open and urgent tickets are listed first.</p>
+
+<h2 id="dashboard">11. Dashboard</h2>
+<p>The home page is made of <b>widgets</b>: KPIs, charts, lists and widgets from T-SQL datasets.</p>
+<ol>
+    <li>Click <b>Customize dashboard</b>.</li>
+    <li><b>Add widget</b>: built-in source or dataset, chart type, width (3–12 of a 12-column grid).</li>
+    <li><b>Drag</b> widgets to reorder, pick a width in the widget corner, then <b>Save layout</b>. <i class="bi bi-x-lg"></i> removes a widget.</li>
+    <li><b>Restore default</b> drops your own layout. Users with "Edit default layout" can <b>Set as default</b> for everyone.</li>
+</ol>
+
+<h2 id="reports">12. Standard reports</h2>
+<table class="table table-sm">
+    <tr><th>Report</th><th>Content</th></tr>
+    @foreach (var r in StandardReports.Catalog) { <tr><td>@T(r.Name)</td><td>@T(r.Description)</td></tr> }
+</table>
+<p>Each report has filters (year, date range, as-of date, building), a chart, a configurable table, paging, <b>CSV export</b> and <b>Print</b>.</p>
+
+<h2 id="dynamic">13. Dynamic reports and T-SQL datasets</h2>
+<p>A <b>dataset</b> is a read-only T-SQL query with parameters. A <b>dynamic report</b> uses a dataset and adds presentation (chart, label column, value columns) and which permission groups may view it.</p>
+<ol>
+    <li>Reports → <b>T-SQL datasets</b> → New dataset. Write a SELECT; alias columns with <code>AS [Column name]</code>.</li>
+    <li>Parameters, one per line <code>Name|Label|Type|Default</code>, e.g. <code>FromDate|From date|date|month_start</code>; use as <code>@@FromDate</code>.</li>
+    <li><b>Test run</b> shows the first 100 rows; then <b>Save</b>.</li>
+    <li>Dynamic reports → <b>New report</b>: dataset, chart, label column, value columns (comma separated), allowed groups.</li>
+</ol>
+<div class="alert alert-info small">
+    <b>Safety:</b> one SELECT/WITH statement only; INSERT, UPDATE, DELETE, EXEC, SELECT INTO... are blocked; queries run as a <b>read-only</b> database user that cannot read password columns, max 30 seconds and 5,000 rows (CSV export max 50,000).
+    <b>The data scope is enforced automatically</b> by SQL Server Row-Level Security: viewers only read their own buildings' data (the audit log only for all-building viewers), even if the query has no condition. Built-in parameters: <code>@@Today</code>, <code>@@UserId</code>, <code>@@ScopeBuildingIds</code> (the viewer's buildings, for display or extra filtering).
+</div>
+
+<h2 id="perms">14. Permissions</h2>
+<table class="table table-sm">
+    <tr><th>Layer</th><th>Meaning</th><th>Where</th></tr>
+    <tr><td><b>Feature × action</b></td><td>@P.All.Length permissions, e.g. Invoices: View / Generate / Collect / Void</td><td>Permission matrix</td></tr>
+    <tr><td><b>Permission group</b></td><td>Named set of permissions. A user may belong to several groups.</td><td>Administration → Permission groups</td></tr>
+    <tr><td><b>User</b></td><td>Per-user overrides: <i>Grant</i> or <i>Revoke</i> single permissions.</td><td>Administration → Users → Edit</td></tr>
+    <tr><td><b>Data scope</b></td><td>"All buildings" or a list of buildings. Applies to spaces, contracts, bookings, services, invoices, payments, tickets, reports, dashboard and <code>@@ScopeBuildingIds</code>.</td><td>Administration → Users → Edit</td></tr>
+</table>
+<p>Permission changes apply within one minute without signing in again. Locking an account or resetting a password signs that user out immediately. You cannot lock yourself or remove your own user-administration permission.</p>
+<h3>Default groups</h3>
+<div class="table-responsive"><table class="table table-sm small">
+    <tr><th>Permission</th>@foreach (var g in P.DefaultGroups) { <th class="text-center">@T(g.Name)</th> }</tr>
+    @foreach (var f in P.Features)
+    {
+        foreach (var (code, action) in f.Actions)
+        {
+            <tr><td>@T(f.Name) — @T(action)</td>@foreach (var g in P.DefaultGroups) { <td class="text-center">@(g.Perms.Contains(code) ? "✓" : "")</td> }</tr>
+        }
+    }
+</table></div>
+
+<h2 id="audit">15. Audit log</h2>
+<p>Every create/update/delete is recorded automatically with before and after values (passwords are masked), plus sign-in, failed sign-in, sign-out, invoice generation, dynamic report runs and CSV exports. Filter by date, user, action, entity; click <i class="bi bi-eye"></i> for the change details.</p>
+
+<h2 id="settings">16. System settings</h2>
+<p>System-wide default appearance, data statistics, and <b>Load demo data</b> (test/training environments only — see <a asp-action="Scenarios">Business scenarios</a>).</p>
+</div>
+</div>

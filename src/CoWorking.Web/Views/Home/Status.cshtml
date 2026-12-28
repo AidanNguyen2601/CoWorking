@@ -1,0 +1,16 @@
+@{
+    int code = ViewBag.Code;
+    ViewData["Title"] = code.ToString();
+    var message = code switch
+    {
+        404 => T("Không tìm thấy trang hoặc dữ liệu, hoặc dữ liệu nằm ngoài vùng bạn được xem."),
+        403 => T("Bạn không có quyền thực hiện thao tác này."),
+        429 => T("Bạn thao tác quá nhanh. Vui lòng đợi một phút rồi thử lại."),
+        _ => T("Đã có lỗi xảy ra. Vui lòng thử lại.")
+    };
+}
+<div class="text-center py-5">
+    <div class="display-4 text-body-secondary">@code</div>
+    <p class="lead">@message</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">@T("Về trang chủ")</a>
+</div>

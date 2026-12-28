@@ -1,33 +1,45 @@
 @model Invoice
-@{ ViewData["Title"] = Model.Number; var canEdit = User.IsInRole("Admin") || User.IsInRole("Accountant"); }
-<div class="card card-body mb-3">
-    <h4>Hóa đơn @Model.Number <span class="badge bg-secondary">@Model.Status.Label()</span></h4>
-    <p>@Model.Customer!.Name · Kỳ @Model.Period · Ngày lập @Model.IssueDate.D() · Hạn thu @Model.DueDate.D()</p>
-    <table class="table">
-        <tr><th>Nội dung</th><th>SL</th><th>Đơn giá</th><th class="text-end">Thành tiền</th></tr>
-        @foreach (var l in Model.Lines) { <tr><td>@l.Description</td><td>@l.Quantity.ToString("0.##")</td><td>@l.UnitPrice.Money()</td><td class="text-end">@l.Amount.Money()</td></tr> }
-        <tr><td colspan="3">Cộng</td><td class="text-end">@Model.SubTotal.Money()</td></tr>
-        <tr><td colspan="3">VAT</td><td class="text-end">@Model.Vat.Money()</td></tr>
-        <tr class="fw-bold"><td colspan="3">Tổng thanh toán</td><td class="text-end">@Model.Total.Money()</td></tr>
-        <tr><td colspan="3">Còn nợ</td><td class="text-end">@Model.Outstanding.Money()</td></tr>
-    </table>
-    <p class="text-muted small">Chứng từ nội bộ, không thay thế hóa đơn điện tử.</p>
-    <div><button class="btn btn-outline-secondary d-print-none" onclick="window.print()">In</button></div>
-</div>
-<h5>Lịch sử thu</h5>
-<table class="table bg-white">
-    @foreach (var p in Model.Payments) { <tr><td>@p.PaidAt.Dt()</td><td>@p.Method.Label()</td><td>@p.Note</td><td class="text-end">@p.Amount.Money()</td></tr> }
-</table>
-@if (canEdit && Model.Outstanding > 0)
-{
-    <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="row g-2 mb-3 d-print-none">
-        <div class="col-md-3"><input name="amount" type="number" min="1" max="@Model.Outstanding.ToString("0")" value="@Model.Outstanding.ToString("0")" class="form-control" /></div>
-        <div class="col-md-3"><select name="method" asp-items="Ui.Options<PaymentMethod>()" class="form-select"></select></div>
-        <div class="col-md-4"><input name="note" class="form-control" placeholder="Ghi chú" /></div>
-        <div class="col-md-2"><button class="btn btn-success">Ghi nhận thu</button></div>
-    </form>
+@{
+    ViewData["Title"] = Model.Number;
+    var canPay = Me.Has(P.InvoicesPay) && Model.Outstanding > 0;
+    var canVoid = Me.Has(P.InvoicesVoid) && Model.PaidAmount == 0 && Model.Status == InvoiceStatus.Unpaid;
 }
-@if (canEdit && Model.PaidAmount == 0 && Model.Status == InvoiceStatus.Unpaid)
+<div class="card mb-3"><div class="card-body">
+    <div class="d-flex justify-content-between flex-wrap gap-2">
+        <div>
+            <h4>@T("Hóa đơn") @Model.Number <span class="badge text-bg-secondary">@Model.Status.Label()</span></h4>
+            <div class="text-body-secondary">@Model.Customer!.Name · @Model.Building?.Name · @T("Kỳ") @Model.Period · @T("Ngày lập") @Model.IssueDate.D() · @T("Hạn thu") @Model.DueDate.D()</div>
+        </div>
+        <div class="d-print-none"><button class="btn btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> @T("In")</button>
+            <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a></div>
+    </div>
+    <table class="table mt-3">
+        <thead><tr><th>@T("Nội dung")</th><th class="text-end">@T("SL")</th><th class="text-end">@T("Đơn giá")</th><th class="text-end">@T("Thành tiền")</th></tr></thead>
+        @foreach (var l in Model.Lines) { <tr><td>@l.Description</td><td class="text-end">@l.Quantity.Num()</td><td class="text-end">@l.UnitPrice.Money()</td><td class="text-end">@l.Amount.Money()</td></tr> }
+        <tr><td colspan="3">@T("Cộng")</td><td class="text-end">@Model.SubTotal.Money()</td></tr>
+        <tr><td colspan="3">VAT</td><td class="text-end">@Model.Vat.Money()</td></tr>
+        <tr class="fw-bold"><td colspan="3">@T("Tổng thanh toán")</td><td class="text-end">@Model.Total.Money()</td></tr>
+        <tr><td colspan="3">@T("Đã thu")</td><td class="text-end">@Model.PaidAmount.Money()</td></tr>
+        <tr class="fw-semibold"><td colspan="3">@T("Còn nợ")</td><td class="text-end">@Model.Outstanding.Money()</td></tr>
+    </table>
+    <p class="text-body-secondary small mb-0">@T("Chứng từ nội bộ, không thay thế hóa đơn điện tử.")</p>
+</div></div>
+<h5>@T("Lịch sử thu")</h5>
+<table class="table bg-body">
+    <tr><th>@T("Thời gian")</th><th>@T("Phương thức")</th><th>@T("Ghi chú")</th><th>@T("Người thu")</th><th class="text-end">@T("Số tiền")</th></tr>
+    @foreach (var p in Model.Payments.OrderBy(p => p.PaidAt)) { <tr><td>@p.PaidAt.Dt()</td><td>@p.Method.Label()</td><td>@p.Note</td><td>@p.CreatedBy</td><td class="text-end">@p.Amount.Money()</td></tr> }
+    @if (Model.Payments.Count == 0) { <tr><td colspan="5" class="empty">@T("Chưa thu.")</td></tr> }
+</table>
+@if (canPay)
 {
-    <form asp-action="Void" asp-route-id="@Model.Id" method="post" class="d-print-none" onsubmit="return confirm('Hủy hóa đơn này?')"><button class="btn btn-outline-danger">Hủy hóa đơn</button></form>
+    <form asp-action="Pay" asp-route-id="@Model.Id" method="post" class="card mb-3 d-print-none"><div class="card-body row g-2 align-items-end">
+        <div class="col-md-3"><label class="form-label small">@T("Số tiền")</label><input name="amount" type="number" min="0.01" step="0.01" max="@Model.Outstanding.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" value="@Model.Outstanding.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="form-control" /></div>
+        <div class="col-md-3"><label class="form-label small">@T("Phương thức")</label><select name="method" asp-items="Ui.Options<PaymentMethod>()" class="form-select"></select></div>
+        <div class="col-md-4"><label class="form-label small">@T("Ghi chú")</label><input name="note" class="form-control" maxlength="200" /></div>
+        <div class="col-md-2"><button class="btn btn-success w-100"><i class="bi bi-cash"></i> @T("Ghi nhận thu")</button></div>
+    </div></form>
+}
+@if (canVoid)
+{
+    <form asp-action="Void" asp-route-id="@Model.Id" method="post" class="d-print-none" data-confirm="@T("Hủy hóa đơn này? Đặt chỗ và dịch vụ trên hóa đơn sẽ trở lại trạng thái chưa lập.")"><button class="btn btn-outline-danger"><i class="bi bi-x-octagon"></i> @T("Hủy hóa đơn")</button></form>
 }

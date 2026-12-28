@@ -1,0 +1,37 @@
+@model Paged<AuditLog>
+@{
+    ViewData["Title"] = T("Nhật ký thao tác");
+    DateTime from = ViewBag.From, to = ViewBag.To;
+    var actions = (List<string>)ViewBag.Actions;
+    var entities = (List<string>)ViewBag.Entities;
+    var q = Context.Request.Query;
+}
+<div class="page-head">
+    <div><h4>@T("Nhật ký thao tác")</h4><div class="text-body-secondary small">@T("Ai, lúc nào, làm gì, dữ liệu trước và sau khi thay đổi.")</div></div>
+</div>
+<form method="get" class="filters">
+    <div><label class="form-label small mb-0">@T("Từ ngày")</label><input type="date" name="from" value="@from.Iso()" class="form-control" /></div>
+    <div><label class="form-label small mb-0">@T("Đến ngày")</label><input type="date" name="to" value="@to.Iso()" class="form-control" /></div>
+    <input name="user" value="@q["user"]" class="form-control" placeholder="@T("Người dùng")" />
+    <select name="op" class="form-select"><option value="">@T("Mọi thao tác")</option>@foreach (var a in actions) { <option value="@a">@Ui.AuditAction(a)</option> }</select>
+    <select name="entity" class="form-select"><option value="">@T("Mọi đối tượng")</option>@foreach (var e in entities) { <option value="@e">@Ui.AuditEntity(e)</option> }</select>
+    <input name="q" value="@q["q"]" class="form-control" placeholder="@T("Nội dung, mã...")" data-page-search />
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover table-sm mb-0 align-middle" data-grid="audit">
+        <thead><tr><th data-col="t">@T("Thời gian")</th><th data-col="u">@T("Người dùng")</th><th data-col="a">@T("Thao tác")</th><th data-col="e">@T("Đối tượng")</th>
+            <th data-col="id">@T("Mã")</th><th data-col="s">@T("Nội dung")</th><th data-col="ip">IP</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var a in Model.Items)
+        {
+            var cls = a.Action switch { "Create" => "success", "Update" => "primary", "Delete" => "danger", "LoginFailed" or "LoginBlocked" => "warning", _ => "secondary" };
+            <tr><td class="text-nowrap">@a.At.ToString("dd/MM/yyyy HH:mm:ss")</td><td>@a.UserName</td><td><span class="badge text-bg-@cls">@Ui.AuditAction(a.Action)</span></td>
+                <td>@Ui.AuditEntity(a.Entity)</td><td>@a.EntityId</td><td class="small">@a.Summary</td><td class="small text-body-secondary">@a.Ip</td>
+                <td class="text-end">@if (a.Changes is not null) { <a asp-action="Details" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary" title="@T("Chi tiết thay đổi")"><i class="bi bi-eye"></i></a> }</td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="8" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

@@ -1,17 +1,24 @@
 @model Space
-@{ ViewData["Title"] = "Cập nhật"; }
-<form method="post" style="max-width:640px" class="card card-body">
-    <div asp-validation-summary="All" class="text-danger"></div>
-    <label asp-for="BuildingId" class="form-label"></label><select asp-for="BuildingId" asp-items="ViewBag.Buildings" class="form-select mb-2"></select>
-    <label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control mb-2" />
-    <label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control mb-2" />
-    <label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<SpaceType>()" class="form-select mb-2"></select>
-    <label asp-for="Floor" class="form-label"></label><input asp-for="Floor" class="form-control mb-2" />
-    <label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control mb-2" />
-    <label asp-for="Units" class="form-label"></label><input asp-for="Units" class="form-control mb-2" />
-    <label asp-for="HourlyRate" class="form-label"></label><input asp-for="HourlyRate" class="form-control mb-2" />
-    <label asp-for="DailyRate" class="form-label"></label><input asp-for="DailyRate" class="form-control mb-2" />
-    <label asp-for="MonthlyRate" class="form-label"></label><input asp-for="MonthlyRate" class="form-control mb-2" />
-    <div class="form-check mb-2"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
-    <div><button class="btn btn-primary">Lưu</button> <a asp-action="Index" class="btn btn-link">Quay lại</a></div>
+@{ ViewData["Title"] = Model.Id == 0 ? T("Thêm không gian") : T("Sửa không gian"); }
+<form method="post" style="max-width:820px" class="card"><div class="card-body">
+    <h5 class="card-title">@ViewData["Title"]</h5>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="BuildingId" class="form-label"></label><select asp-for="BuildingId" asp-items="ViewBag.Buildings" class="form-select"></select><span asp-validation-for="BuildingId" class="text-danger small"></span></div>
+        <div class="col-md-6"><label asp-for="Type" class="form-label"></label><select asp-for="Type" asp-items="Ui.Options<SpaceType>()" class="form-select"></select></div>
+        <div class="col-md-4"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control" /><span asp-validation-for="Code" class="text-danger small"></span></div>
+        <div class="col-md-8"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+        <div class="col-md-4"><label asp-for="Floor" class="form-label"></label><input asp-for="Floor" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Capacity" class="form-label"></label><input asp-for="Capacity" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="Units" class="form-label"></label><input asp-for="Units" class="form-control" /><span asp-validation-for="Units" class="text-danger small"></span>
+            <div class="form-text">@T("Khu hot desk/bàn cố định = số ghế; phòng = 1.")</div></div>
+        <div class="col-md-4"><label asp-for="HourlyRate" class="form-label"></label><input asp-for="HourlyRate" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="DailyRate" class="form-label"></label><input asp-for="DailyRate" class="form-control" /></div>
+        <div class="col-md-4"><label asp-for="MonthlyRate" class="form-label"></label><input asp-for="MonthlyRate" class="form-control" /></div>
+        <div class="col-12 form-text mt-0">@T("Để giá = 0 nếu không bán theo hình thức đó.")</div>
+        <div class="col-12"><div class="form-check"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+            <span asp-validation-for="IsActive" class="text-danger small"></span></div>
+    </div>
+    <div class="mt-3"><button class="btn btn-primary">@T("Lưu")</button> <a asp-action="Index" class="btn btn-link">@T("Quay lại")</a></div>
+</div><partial name="_RowVersion" model="Model" />
 </form>

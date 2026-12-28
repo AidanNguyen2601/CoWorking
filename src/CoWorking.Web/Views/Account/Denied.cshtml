@@ -1,1 +1,7 @@
-<div class="alert alert-warning">Bạn không có quyền thực hiện thao tác này.</div>
+@{ ViewData["Title"] = T("Không có quyền"); }
+<div class="text-center py-5">
+    <i class="bi bi-shield-lock display-4 text-body-secondary"></i>
+    <p class="lead mt-3">@T("Bạn không có quyền thực hiện thao tác này.")</p>
+    <p class="text-body-secondary">@T("Liên hệ quản trị hệ thống nếu bạn cần được cấp quyền.")</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">@T("Về trang chủ")</a>
+</div>

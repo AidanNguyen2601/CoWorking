@@ -1,0 +1,75 @@
+@model UiSettings
+@{
+    var positions = new (string Key, string Label, string Grid)[]
+    {
+        ("left", "Menu bên trái", "grid-template-columns: 22% 1fr"), ("right", "Menu bên phải", "grid-template-columns: 1fr 22%"),
+        ("top", "Menu phía trên", "grid-template-rows: 22% 1fr"), ("bottom", "Menu phía dưới", "grid-template-rows: 1fr 22%"),
+    };
+    var themes = new (string Key, string Label, string Icon)[] { ("light", "Sáng", "bi-sun"), ("dark", "Tối", "bi-moon-stars"), ("auto", "Theo hệ điều hành", "bi-circle-half") };
+    var fontNames = new Dictionary<string, string> { ["system"] = "Mặc định hệ thống", ["segoe"] = "Segoe UI", ["roboto"] = "Roboto", ["arial"] = "Arial", ["tahoma"] = "Tahoma", ["times"] = "Times New Roman", ["mono"] = "Monospace" };
+}
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="card-title">@T("Vị trí menu")</h6>
+            <div class="row g-2">
+                @foreach (var p in positions)
+                {
+                    var main = p.Key is "left" or "top" ? 0 : 1;
+                    <label class="col-6 option-card">
+                        <input type="radio" name="MenuPosition" value="@p.Key" class="d-none" checked="@(Model.MenuPosition == p.Key)" />
+                        <div class="card"><div class="card-body p-2">
+                            <div class="layout-preview" style="@p.Grid">
+                                @if (main == 0) { <div class="m"></div><div></div> } else { <div></div><div class="m"></div> }
+                            </div>
+                            <div class="small text-center mt-1">@T(p.Label)</div>
+                        </div></div>
+                    </label>
+                }
+            </div>
+            <h6 class="mt-3">@T("Chế độ hiển thị")</h6>
+            <div class="btn-group w-100" role="group">
+                @foreach (var th in themes)
+                {
+                    <input type="radio" class="btn-check" name="Theme" id="th-@th.Key" value="@th.Key" checked="@(Model.Theme == th.Key)" />
+                    <label class="btn btn-outline-secondary" for="th-@th.Key"><i class="bi @th.Icon"></i> @T(th.Label)</label>
+                }
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100"><div class="card-body">
+            <h6 class="card-title">@T("Màu chủ đạo")</h6>
+            <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                @foreach (var c in UiSettings.Swatches)
+                {
+                    <label><input type="radio" name="swatch" value="@c" class="d-none swatch-input" checked="@(Model.PrimaryColor.Equals(c, StringComparison.OrdinalIgnoreCase))"
+                                  onchange="document.getElementById('PrimaryColor').value=this.value" />
+                        <span class="swatch d-inline-block" style="background:@c" title="@c"></span></label>
+                }
+                <input type="color" id="PrimaryColor" name="PrimaryColor" value="@Model.PrimaryColor" class="form-control form-control-color" title="@T("Chọn màu khác")" />
+            </div>
+            <div class="row g-2 mt-1">
+                <div class="col-md-6"><label class="form-label" for="Font">@T("Font chữ")</label>
+                    <select id="Font" name="Font" class="form-select">
+                        @foreach (var f in UiSettings.Fonts) { <option value="@f.Key" selected="@(Model.Font == f.Key)" style="font-family:@f.Css">@T(fontNames[f.Key])</option> }
+                    </select></div>
+                <div class="col-md-6"><label class="form-label" for="FontSize">@T("Cỡ chữ")</label>
+                    <select id="FontSize" name="FontSize" class="form-select">
+                        <option value="sm" selected="@(Model.FontSize == "sm")">@T("Nhỏ")</option>
+                        <option value="md" selected="@(Model.FontSize == "md")">@T("Vừa")</option>
+                        <option value="lg" selected="@(Model.FontSize == "lg")">@T("Lớn")</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label" for="Density">@T("Mật độ hiển thị")</label>
+                    <select id="Density" name="Density" class="form-select">
+                        <option value="comfortable" selected="@(Model.Density == "comfortable")">@T("Thoáng")</option>
+                        <option value="compact" selected="@(Model.Density == "compact")">@T("Gọn")</option>
+                    </select></div>
+                <div class="col-md-6"><label class="form-label" for="PageSize">@T("Số dòng/trang mặc định")</label>
+                    <select id="PageSize" name="PageSize" class="form-select">
+                        @foreach (var s in Paged<object>.Sizes) { <option value="@s" selected="@(Model.PageSize == s)">@s</option> }
+                    </select></div>
+            </div>
+        </div></div>
+    </div>
+</div>

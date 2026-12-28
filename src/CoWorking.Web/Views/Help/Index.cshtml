@@ -1,0 +1,169 @@
+@{ ViewData["Title"] = "Hướng dẫn sử dụng"; }
+<div class="row g-4">
+<nav class="col-lg-3 d-none d-lg-block">
+    <div class="help-toc card"><div class="card-body small">
+        <div class="fw-semibold mb-2">Mục lục</div>
+        <ol class="ps-3 mb-0">
+            <li><a href="#batdau">Bắt đầu</a></li>
+            <li><a href="#giaodien">Giao diện, menu, phím tắt</a></li>
+            <li><a href="#bang">Bảng dữ liệu</a></li>
+            <li><a href="#danhmuc">Tòa nhà, không gian</a></li>
+            <li><a href="#khach">Khách hàng</a></li>
+            <li><a href="#hopdong">Hợp đồng</a></li>
+            <li><a href="#datcho">Đặt chỗ</a></li>
+            <li><a href="#dichvu">Dịch vụ</a></li>
+            <li><a href="#hoadon">Hóa đơn, thu tiền</a></li>
+            <li><a href="#hotro">Yêu cầu hỗ trợ</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+            <li><a href="#baocao">Báo cáo chuẩn</a></li>
+            <li><a href="#dong">Báo cáo động, dataset</a></li>
+            <li><a href="#phanquyen">Phân quyền</a></li>
+            <li><a href="#nhatky">Nhật ký thao tác</a></li>
+            <li><a href="#caidat">Cài đặt hệ thống</a></li>
+        </ol>
+        <hr /><a asp-action="Scenarios"><i class="bi bi-signpost-split me-1"></i>Kịch bản nghiệp vụ</a>
+    </div></div>
+</nav>
+<div class="col-lg-9 help-content">
+<h4>Hướng dẫn sử dụng hệ thống CoWorking</h4>
+<p class="lead">Hệ thống quản lý cho thuê tòa nhà văn phòng dạng co-working: không gian, khách hàng, hợp đồng, đặt chỗ, dịch vụ, hóa đơn, công nợ, hỗ trợ và báo cáo.</p>
+
+<h2 id="batdau">1. Bắt đầu</h2>
+<ul>
+    <li><b>Đăng nhập</b> bằng tài khoản do quản trị cấp. Nhập sai mật khẩu 5 lần liên tiếp, tài khoản bị khóa tạm 15 phút; quản trị có thể gỡ khóa sớm ở màn hình Người dùng.</li>
+    <li><b>Ngôn ngữ</b>: nút <i class="bi bi-translate"></i> VI/EN trên thanh trên cùng (hoặc trên trang đăng nhập). Lựa chọn được lưu vào hồ sơ của bạn.</li>
+    <li><b>Đổi mật khẩu</b>: menu tên người dùng → Đổi mật khẩu. Sau khi đổi, các phiên đăng nhập ở thiết bị khác bị đăng xuất.</li>
+    <li>Bạn chỉ thấy các menu và nút thuộc quyền của mình. Nếu thiếu chức năng, liên hệ quản trị để được cấp quyền.</li>
+</ul>
+
+<h2 id="giaodien">2. Giao diện, menu, phím tắt</h2>
+<h3>Cấu hình giao diện</h3>
+<p>Menu tên người dùng → <b>Cấu hình giao diện</b> (hoặc phím <kbd>g</kbd> <kbd>a</kbd>):</p>
+<ul>
+    <li><b>Vị trí menu</b>: trái, phải, trên, dưới.</li>
+    <li><b>Chế độ</b>: sáng, tối, hoặc theo hệ điều hành. Nút <i class="bi bi-circle-half"></i> trên thanh trên cùng (<kbd>Alt</kbd>+<kbd>T</kbd>) đổi nhanh trong phiên làm việc.</li>
+    <li><b>Màu chủ đạo</b>, <b>font chữ</b>, <b>cỡ chữ</b>, <b>mật độ</b> (thoáng/gọn) và <b>số dòng/trang mặc định</b>.</li>
+</ul>
+<p>Quản trị đặt giao diện mặc định cho toàn hệ thống ở <b>Cài đặt hệ thống</b>; người dùng chưa tự cấu hình sẽ dùng bản mặc định này. Nút "Dùng mặc định hệ thống" bỏ cấu hình riêng.</p>
+<h3>Menu chính</h3>
+<ul>
+    <li>Nút <i class="bi bi-list"></i> hoặc <kbd>Alt</kbd>+<kbd>M</kbd>: <b>thu nhỏ</b> menu chỉ còn biểu tượng / <b>mở rộng</b> lại.</li>
+    <li>Bấm tên nhóm (Danh mục, Kinh doanh...) để mở/đóng nhóm. <kbd>Alt</kbd>+<kbd>]</kbd> mở rộng toàn bộ menu con, <kbd>Alt</kbd>+<kbd>[</kbd> rút gọn toàn bộ (hoặc nút "Mở hết / Thu hết" cuối menu).</li>
+    <li>Ô <b>Tìm chức năng</b> trên đầu menu lọc nhanh; nhấn <kbd>Enter</kbd> để mở mục đầu tiên.</li>
+    <li>Trạng thái thu nhỏ và các nhóm đang mở được nhớ trên trình duyệt.</li>
+</ul>
+<h3>Phím tắt</h3>
+<p>Nhấn <kbd>?</kbd> ở bất kỳ trang nào để xem bảng phím tắt đầy đủ. Điều hướng nhanh: nhấn <kbd>g</kbd> rồi phím thứ hai, ví dụ <kbd>g</kbd> <kbd>h</kbd> Hợp đồng, <kbd>g</kbd> <kbd>i</kbd> Hóa đơn, <kbd>g</kbd> <kbd>o</kbd> Đặt chỗ. <kbd>/</kbd> đưa con trỏ vào ô tìm kiếm của trang, <kbd>Alt</kbd>+<kbd>N</kbd> bấm nút Thêm mới.</p>
+
+<h2 id="bang">3. Bảng dữ liệu</h2>
+<ul>
+    <li><b>Phân trang</b>: chọn 20, 50 hoặc 100 dòng/trang ở cuối bảng; các bộ lọc được giữ khi chuyển trang.</li>
+    <li><b>Ẩn/hiện cột</b>: nút <i class="bi bi-layout-three-columns"></i> Cột phía trên bảng.</li>
+    <li><b>Đổi thứ tự cột</b>: kéo thả tiêu đề cột sang vị trí mới.</li>
+    <li><b>Thu nhỏ/phóng to cột</b>: kéo mép phải của tiêu đề cột; nhấp đúp mép để trở về độ rộng tự động.</li>
+    <li>Nút <i class="bi bi-arrow-counterclockwise"></i> khôi phục bảng về mặc định. Cấu hình lưu riêng cho từng bảng, từng người dùng, trên trình duyệt đang dùng.</li>
+</ul>
+
+<h2 id="danhmuc">4. Tòa nhà và không gian</h2>
+<p><b>Tòa nhà</b> là đơn vị phân vùng dữ liệu. <b>Không gian</b> thuộc một tòa nhà, có 6 loại: chỗ ngồi linh hoạt (hot desk), bàn cố định, văn phòng riêng, phòng họp, phòng sự kiện, văn phòng ảo.</p>
+<ul>
+    <li><b>Số suất cho thuê</b>: số chỗ bán đồng thời. Khu hot desk 40 ghế = 40 suất; một phòng = 1 suất. Hệ thống dùng số này để chặn bán vượt.</li>
+    <li><b>Giá giờ / ngày / tháng</b>: để 0 nếu không bán theo hình thức đó. Giá tháng dùng cho hợp đồng; giá giờ/ngày cho đặt chỗ.</li>
+    <li>Không thể giảm số suất xuống dưới số đang được thuê/đặt từ hôm nay, và không thể ngưng khai thác không gian còn khách.</li>
+</ul>
+
+<h2 id="khach">5. Khách hàng</h2>
+<p>Danh bạ khách hàng (cá nhân/doanh nghiệp) dùng chung cho mọi tòa nhà. Trang chi tiết khách hàng tổng hợp hợp đồng, hóa đơn, đặt chỗ, yêu cầu hỗ trợ (trong vùng dữ liệu của bạn). Mã số thuế không được trùng.</p>
+
+<h2 id="hopdong">6. Hợp đồng thuê</h2>
+<p>Vòng đời: <span class="badge text-bg-warning">Nháp</span> → <span class="badge text-bg-success">Hiệu lực</span> → <span class="badge text-bg-secondary">Đã thanh lý</span>; nháp có thể <span class="badge text-bg-light">Đã hủy</span>.</p>
+<ol>
+    <li><b>Tạo hợp đồng</b>: chọn tòa nhà, khách hàng, thời hạn, tiền cọc. Hợp đồng ở trạng thái nháp, chưa chiếm suất.</li>
+    <li><b>Thêm không gian thuê</b>: chỉ chọn được không gian của tòa nhà đã chọn, có giá tháng. Đơn giá để trống = giá niêm yết; có thể nhập giá thỏa thuận.</li>
+    <li><b>Kích hoạt</b> (quyền Kích hoạt/thanh lý): hệ thống kiểm tra còn đủ suất trong suốt thời hạn, tính cả hợp đồng khác và đặt chỗ.</li>
+    <li><b>Thanh lý</b>: chọn ngày thanh lý trong thời hạn. Tiền thuê tính đến hết ngày thanh lý. Nếu kỳ đó đã lập hóa đơn, hệ thống cảnh báo để kế toán hủy và lập lại kỳ (khi hóa đơn chưa thu).</li>
+</ol>
+
+<h2 id="datcho">7. Đặt chỗ</h2>
+<ul>
+    <li><b>Theo giờ</b>: làm tròn lên từng giờ. <b>Theo ngày</b>: tính mỗi ngày lịch có sử dụng (giờ bắt đầu/kết thúc được đưa về đầu ngày).</li>
+    <li>Hệ thống chặn đặt trùng khi không còn suất trống (tính cả suất đã cho thuê bằng hợp đồng). Hai người đặt cùng lúc suất cuối cùng: chỉ một người thành công.</li>
+    <li>Trạng thái: Đã đặt → Nhận chỗ → Trả chỗ (Hoàn tất); Đã đặt có thể Hủy nếu chưa lên hóa đơn.</li>
+    <li>Màn hình Đặt chỗ lọc theo khoảng ngày, tòa nhà, trạng thái; nút ‹ › chuyển ngày.</li>
+</ul>
+
+<h2 id="dichvu">8. Dịch vụ</h2>
+<p><b>Danh mục dịch vụ</b> (gửi xe, in ấn, cà phê...) có đơn vị tính và đơn giá; ngưng dịch vụ không ảnh hưởng ghi nhận cũ. <b>Ghi nhận dịch vụ</b>: chọn khách, tòa nhà, dịch vụ, số lượng, ngày. Đơn giá được chốt tại thời điểm ghi nhận. Ghi nhận chưa lên hóa đơn có thể xóa.</p>
+
+<h2 id="hoadon">9. Hóa đơn và thu tiền</h2>
+<ul>
+    <li><b>Lập hóa đơn kỳ</b>: chọn tháng (và tòa nhà nếu cần). Mỗi khách hàng tại mỗi tòa nhà có một hóa đơn gồm: tiền thuê hợp đồng của kỳ, đặt chỗ và dịch vụ chưa lên hóa đơn đến hết kỳ. <b>Lập lại cùng kỳ không tính trùng</b>.</li>
+    <li>Tiền thuê tháng lẻ = đơn giá × số ngày hiệu lực / số ngày của tháng. VAT và số ngày hạn thu cấu hình trong <code>appsettings.json</code> (mặc định 10%, 7 ngày).</li>
+    <li><b>Thu tiền</b>: thu nhiều lần, mỗi lần ghi phương thức (tiền mặt, chuyển khoản, thẻ, ví) và người thu. Không thu vượt số còn nợ.</li>
+    <li><b>Hủy hóa đơn</b>: chỉ khi chưa thu đồng nào; đặt chỗ và dịch vụ trên hóa đơn trở lại "chưa lập" để lập lại.</li>
+    <li><b>Nhật ký thu tiền</b> (<kbd>g</kbd> <kbd>y</kbd>): mọi khoản thu theo ngày, phương thức, tòa nhà.</li>
+    <li>Hóa đơn là chứng từ nội bộ, in được; chưa thay thế hóa đơn điện tử.</li>
+</ul>
+
+<h2 id="hotro">10. Yêu cầu hỗ trợ</h2>
+<p>Ghi nhận yêu cầu của khách theo tòa nhà, mức độ (thấp/thường/gấp) và trạng thái (mới/đang xử lý/đã xong). Danh sách xếp yêu cầu chưa xong và gấp lên đầu.</p>
+
+<h2 id="dashboard">11. Dashboard</h2>
+<p>Trang chủ gồm các <b>widget</b>: chỉ số (đặt chỗ hôm nay, công nợ, đã thu tháng, lấp đầy...), biểu đồ (doanh thu 12 tháng, lấp đầy theo tòa, lượt đặt 14 ngày...), danh sách (hợp đồng sắp hết hạn, hóa đơn quá hạn...) và widget từ dataset T-SQL.</p>
+<ol>
+    <li>Bấm <b>Tùy chỉnh dashboard</b>.</li>
+    <li><b>Thêm widget</b>: chọn nguồn dựng sẵn hoặc dataset, kiểu biểu đồ, độ rộng (3–12 trên lưới 12 cột).</li>
+    <li><b>Kéo thả</b> widget để sắp xếp, chọn độ rộng ở góc widget, rồi bấm <b>Lưu bố cục</b>. Nút <i class="bi bi-x-lg"></i> xóa widget.</li>
+    <li><b>Khôi phục mặc định</b> bỏ bố cục riêng. Người có quyền "Sửa bố cục mặc định" có thể <b>Đặt làm mặc định</b> cho mọi người.</li>
+</ol>
+<p>Widget chỉ hiển thị khi bạn có quyền xem dữ liệu tương ứng, và số liệu đã giới hạn theo vùng dữ liệu.</p>
+
+<h2 id="baocao">12. Báo cáo chuẩn</h2>
+<table class="table table-sm">
+    <tr><th>Báo cáo</th><th>Nội dung</th></tr>
+    @foreach (var r in StandardReports.Catalog) { <tr><td>@r.Name</td><td>@r.Description</td></tr> }
+</table>
+<p>Mỗi báo cáo có bộ lọc (năm, khoảng ngày, tại ngày, tòa nhà), biểu đồ, bảng có cấu hình cột, phân trang, <b>Xuất CSV</b> (mở bằng Excel) và <b>In</b>.</p>
+
+<h2 id="dong">13. Báo cáo động và dataset T-SQL</h2>
+<p><b>Dataset</b> là một câu lệnh T-SQL (chỉ đọc) kèm tham số. <b>Báo cáo động</b> dùng một dataset, thêm cách trình bày (biểu đồ, cột nhãn, cột giá trị) và nhóm quyền được xem. Một dataset có thể dùng cho nhiều báo cáo và widget.</p>
+<ol>
+    <li>Báo cáo → <b>Dataset T-SQL</b> → Tạo dataset. Viết câu SELECT, đặt bí danh cột bằng <code>AS [Tên cột]</code>.</li>
+    <li>Khai báo tham số, mỗi dòng <code>Tên|Nhãn|Kiểu|Mặc định</code>; ví dụ <code>FromDate|Từ ngày|date|month_start</code>. Dùng trong SQL là <code>@@FromDate</code>.</li>
+    <li>Bấm <b>Chạy thử</b> để xem 100 dòng đầu, rồi <b>Lưu</b>.</li>
+    <li>Báo cáo động → <b>Tạo báo cáo</b>: chọn dataset, biểu đồ, cột nhãn, cột giá trị (cách nhau dấu phẩy), nhóm được xem.</li>
+</ol>
+<div class="alert alert-info small">
+    <b>An toàn:</b> chỉ cho phép một câu SELECT/WITH; chặn INSERT, UPDATE, DELETE, EXEC, SELECT INTO...; câu lệnh chạy bằng tài khoản CSDL <b>chỉ đọc</b>, không đọc được cột mật khẩu, tối đa 30 giây và 5.000 dòng (xuất CSV tối đa 50.000).
+    <b>Vùng dữ liệu được áp tự động</b> bằng Row-Level Security của SQL Server: người xem chỉ đọc được dữ liệu tòa nhà của mình (nhật ký thao tác chỉ người xem mọi tòa nhà mới đọc được), kể cả khi câu lệnh không có điều kiện. Tham số có sẵn: <code>@@Today</code>, <code>@@UserId</code>, <code>@@ScopeBuildingIds</code> (danh sách tòa nhà của người xem, dùng khi muốn hiển thị hoặc lọc thêm).
+</div>
+
+<h2 id="phanquyen">14. Phân quyền</h2>
+<p>Hệ thống phân quyền theo 4 lớp:</p>
+<table class="table table-sm">
+    <tr><th>Lớp</th><th>Ý nghĩa</th><th>Nơi cấu hình</th></tr>
+    <tr><td><b>Tính năng × thao tác</b></td><td>@P.All.Length quyền, ví dụ Hóa đơn: Xem / Lập / Thu tiền / Hủy</td><td>Ma trận quyền</td></tr>
+    <tr><td><b>Nhóm quyền</b></td><td>Tập quyền đặt tên (Quản trị, Kinh doanh, Lễ tân, Kế toán, Quản lý chi nhánh...). Một người có thể thuộc nhiều nhóm.</td><td>Quản trị → Nhóm quyền</td></tr>
+    <tr><td><b>Người dùng</b></td><td>Quyền riêng: <i>Cấp thêm</i> hoặc <i>Tước</i> từng quyền so với nhóm.</td><td>Quản trị → Người dùng → Sửa</td></tr>
+    <tr><td><b>Vùng dữ liệu</b></td><td>"Mọi tòa nhà" hoặc danh sách tòa nhà. Áp cho không gian, hợp đồng, đặt chỗ, dịch vụ, hóa đơn, thu tiền, hỗ trợ, báo cáo, dashboard và tham số <code>@@ScopeBuildingIds</code>.</td><td>Quản trị → Người dùng → Sửa</td></tr>
+</table>
+<p>Thay đổi quyền có hiệu lực trong vòng 1 phút, không cần đăng nhập lại. Khóa tài khoản hoặc đặt lại mật khẩu sẽ đăng xuất người đó ngay. Hệ thống không cho tự khóa chính mình hoặc tự bỏ quyền quản trị người dùng của mình.</p>
+<h3>Quyền của nhóm mặc định</h3>
+<div class="table-responsive"><table class="table table-sm small">
+    <tr><th>Quyền</th>@foreach (var g in P.DefaultGroups) { <th class="text-center">@g.Name</th> }</tr>
+    @foreach (var f in P.Features)
+    {
+        foreach (var (code, action) in f.Actions)
+        {
+            <tr><td>@f.Name — @action</td>@foreach (var g in P.DefaultGroups) { <td class="text-center">@(g.Perms.Contains(code) ? "✓" : "")</td> }</tr>
+        }
+    }
+</table></div>
+
+<h2 id="nhatky">15. Nhật ký thao tác</h2>
+<p>Mọi thao tác thêm/sửa/xóa dữ liệu được ghi tự động kèm giá trị trước và sau (mật khẩu được che). Ngoài ra còn ghi đăng nhập, đăng nhập sai, đăng xuất, lập hóa đơn, chạy báo cáo động, xuất CSV. Lọc theo ngày, người dùng, thao tác, đối tượng; bấm <i class="bi bi-eye"></i> để xem chi tiết thay đổi.</p>
+
+<h2 id="caidat">16. Cài đặt hệ thống</h2>
+<p>Giao diện mặc định cho toàn hệ thống, thống kê dữ liệu, và nút <b>Nạp dữ liệu mẫu</b> (chỉ dùng cho môi trường thử nghiệm/đào tạo — xem <a asp-action="Scenarios">Kịch bản nghiệp vụ</a>).</p>
+</div>
+</div>

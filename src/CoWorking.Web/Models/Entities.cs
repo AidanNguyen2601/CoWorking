@@ -19,23 +19,77 @@ public enum InvoiceStatus { [Display(Name = "Chưa thu")] Unpaid, [Display(Name 
 public enum PaymentMethod { [Display(Name = "Tiền mặt")] Cash, [Display(Name = "Chuyển khoản")] BankTransfer, [Display(Name = "Thẻ")] Card, [Display(Name = "Ví điện tử")] EWallet }
 public enum TicketStatus { [Display(Name = "Mới")] Open, [Display(Name = "Đang xử lý")] InProgress, [Display(Name = "Đã xong")] Resolved }
 public enum TicketPriority { [Display(Name = "Thấp")] Low, [Display(Name = "Thường")] Normal, [Display(Name = "Gấp")] High }
+public enum ChartType { [Display(Name = "Không có")] None, [Display(Name = "Cột")] Bar, [Display(Name = "Đường")] Line, [Display(Name = "Thanh ngang")] HBar }
+public enum WidgetKind { [Display(Name = "Chỉ số")] Kpi, [Display(Name = "Biểu đồ")] Chart, [Display(Name = "Danh sách")] List, [Display(Name = "Từ dataset")] Dataset }
 
-public static class Roles
+/// <summary>RowVersion: SQL Server tự tăng mỗi lần sửa — dùng để chống ghi đè khi hai người sửa cùng lúc.</summary>
+public abstract class Entity
 {
-    public const string Admin = "Admin", Sales = "Sales", Reception = "Reception", Accountant = "Accountant";
-    public static readonly string[] All = [Admin, Sales, Reception, Accountant];
+    public int Id { get; set; }
+    [Timestamp] public byte[] RowVersion { get; set; } = [];
 }
 
-public abstract class Entity { public int Id { get; set; } }
+// ───────────── Người dùng, nhóm quyền, vùng dữ liệu ─────────────
 
 public class AppUser : Entity
 {
     [Required, StringLength(50), Display(Name = "Tên đăng nhập")] public string UserName { get; set; } = "";
     [Required, StringLength(100), Display(Name = "Họ tên")] public string FullName { get; set; } = "";
-    [Required, StringLength(20), Display(Name = "Vai trò")] public string Role { get; set; } = Roles.Reception;
+    [EmailAddress, StringLength(100)] public string? Email { get; set; }
     [Display(Name = "Đang hoạt động")] public bool IsActive { get; set; } = true;
     public string PasswordHash { get; set; } = "";
+    /// <summary>Đổi khi khóa/đổi mật khẩu/đổi quyền để vô hiệu các phiên đang mở.</summary>
+    [StringLength(40)] public string SecurityStamp { get; set; } = Guid.NewGuid().ToString("N");
+    /// <summary>Vùng dữ liệu: true = mọi tòa nhà; false = chỉ các tòa trong <see cref="Buildings"/>.</summary>
+    [Display(Name = "Mọi tòa nhà")] public bool AllBuildings { get; set; } = true;
+    public int FailedLogins { get; set; }
+    public DateTime? LockoutEnd { get; set; }
+    public DateTime? LastLoginAt { get; set; }
+    /// <summary>Cấu hình giao diện riêng (JSON của <see cref="UiSettings"/>); null = theo mặc định hệ thống.</summary>
+    public string? UiSettings { get; set; }
+    [StringLength(5)] public string Language { get; set; } = "vi";
+    public List<UserGroupMember> Groups { get; set; } = [];
+    public List<UserPermission> Permissions { get; set; } = [];
+    public List<UserBuilding> Buildings { get; set; } = [];
 }
+
+public class PermissionGroup : Entity
+{
+    [Required, StringLength(100), Display(Name = "Tên nhóm quyền")] public string Name { get; set; } = "";
+    [StringLength(300), Display(Name = "Mô tả")] public string? Description { get; set; }
+    public List<GroupPermission> Permissions { get; set; } = [];
+    public List<UserGroupMember> Members { get; set; } = [];
+}
+
+public class GroupPermission
+{
+    public int GroupId { get; set; }
+    [StringLength(60)] public string Permission { get; set; } = "";
+}
+
+public class UserGroupMember
+{
+    public int UserId { get; set; }
+    public int GroupId { get; set; }
+    public PermissionGroup? Group { get; set; }
+}
+
+/// <summary>Quyền gán riêng cho người dùng: cấp thêm (IsGranted) hoặc tước (không IsGranted) so với nhóm.</summary>
+public class UserPermission
+{
+    public int UserId { get; set; }
+    [StringLength(60)] public string Permission { get; set; } = "";
+    public bool IsGranted { get; set; } = true;
+}
+
+public class UserBuilding
+{
+    public int UserId { get; set; }
+    public int BuildingId { get; set; }
+    public Building? Building { get; set; }
+}
+
+// ───────────── Nghiệp vụ ─────────────
 
 public class Building : Entity
 {
@@ -70,13 +124,15 @@ public class Customer : Entity
     [StringLength(20), Display(Name = "Mã số thuế")] public string? TaxCode { get; set; }
     [StringLength(100), Display(Name = "Người liên hệ")] public string? ContactName { get; set; }
     [Required, StringLength(20), Display(Name = "Điện thoại")] public string Phone { get; set; } = "";
-    [EmailAddress, StringLength(100)] public string? Email { get; set; }
+    [EmailAddress, StringLength(100), Display(Name = "Email")] public string? Email { get; set; }
     [StringLength(250), Display(Name = "Địa chỉ")] public string? Address { get; set; }
 }
 
 public class Contract : Entity
 {
     [StringLength(30), Display(Name = "Số hợp đồng")] public string Number { get; set; } = "";
+    [Display(Name = "Tòa nhà")] public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
     [Display(Name = "Khách hàng")] public int CustomerId { get; set; }
     public Customer? Customer { get; set; }
     [Display(Name = "Từ ngày"), DataType(DataType.Date)] public DateTime StartDate { get; set; }
@@ -123,6 +179,8 @@ public class ServiceItem : Entity
 
 public class ServiceUsage : Entity
 {
+    [Display(Name = "Tòa nhà")] public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
     [Display(Name = "Khách hàng")] public int CustomerId { get; set; }
     public Customer? Customer { get; set; }
     [Display(Name = "Dịch vụ")] public int ServiceItemId { get; set; }
@@ -136,6 +194,8 @@ public class ServiceUsage : Entity
 public class Invoice : Entity
 {
     [StringLength(30), Display(Name = "Số hóa đơn")] public string Number { get; set; } = "";
+    public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
     public int CustomerId { get; set; }
     public Customer? Customer { get; set; }
     /// <summary>Kỳ cước dạng yyyy-MM.</summary>
@@ -170,10 +230,13 @@ public class Payment : Entity
     public decimal Amount { get; set; }
     public PaymentMethod Method { get; set; }
     [StringLength(200)] public string? Note { get; set; }
+    [StringLength(50)] public string? CreatedBy { get; set; }
 }
 
 public class Ticket : Entity
 {
+    [Display(Name = "Tòa nhà")] public int? BuildingId { get; set; }
+    public Building? Building { get; set; }
     [Display(Name = "Khách hàng")] public int CustomerId { get; set; }
     public Customer? Customer { get; set; }
     [Required, StringLength(200), Display(Name = "Tiêu đề")] public string Title { get; set; } = "";
@@ -181,4 +244,81 @@ public class Ticket : Entity
     [Display(Name = "Mức độ")] public TicketPriority Priority { get; set; } = TicketPriority.Normal;
     [Display(Name = "Trạng thái")] public TicketStatus Status { get; set; }
     public DateTime CreatedAt { get; set; }
+}
+
+// ───────────── Hệ thống: nhật ký, báo cáo động, dashboard, cài đặt ─────────────
+
+public class AuditLog
+{
+    public long Id { get; set; }
+    public DateTime At { get; set; }
+    public int? UserId { get; set; }
+    [StringLength(50)] public string? UserName { get; set; }
+    /// <summary>Create, Update, Delete, Login, LoginFailed, Logout, Export, Run, Generate, ...</summary>
+    [StringLength(30)] public string Action { get; set; } = "";
+    [StringLength(60)] public string? Entity { get; set; }
+    [StringLength(40)] public string? EntityId { get; set; }
+    [StringLength(500)] public string? Summary { get; set; }
+    /// <summary>JSON: [{"f":"Tên trường","o":"cũ","n":"mới"}].</summary>
+    public string? Changes { get; set; }
+    [StringLength(45)] public string? Ip { get; set; }
+}
+
+/// <summary>Tập dữ liệu viết bằng T-SQL (chỉ SELECT), chạy dưới tài khoản CSDL chỉ đọc.</summary>
+public class ReportDataset : Entity
+{
+    [Required, StringLength(150), Display(Name = "Tên dataset")] public string Name { get; set; } = "";
+    [StringLength(500), Display(Name = "Mô tả")] public string? Description { get; set; }
+    [Required, Display(Name = "Câu lệnh T-SQL")] public string Sql { get; set; } = "";
+    /// <summary>Mỗi dòng: Tên|Nhãn|Kiểu(text,int,decimal,date)|Mặc định.</summary>
+    [Display(Name = "Tham số")] public string? Parameters { get; set; }
+    public DateTime UpdatedAt { get; set; }
+    [StringLength(50)] public string? UpdatedBy { get; set; }
+}
+
+public class DynamicReport : Entity
+{
+    [Required, StringLength(150), Display(Name = "Tên báo cáo")] public string Name { get; set; } = "";
+    [StringLength(80), Display(Name = "Nhóm báo cáo")] public string? Category { get; set; }
+    [StringLength(500), Display(Name = "Mô tả")] public string? Description { get; set; }
+    [Display(Name = "Dataset")] public int DatasetId { get; set; }
+    public ReportDataset? Dataset { get; set; }
+    [Display(Name = "Biểu đồ")] public ChartType Chart { get; set; }
+    [StringLength(100), Display(Name = "Cột nhãn (trục X)")] public string? LabelColumn { get; set; }
+    [StringLength(300), Display(Name = "Cột giá trị (cách nhau dấu phẩy)")] public string? ValueColumns { get; set; }
+    /// <summary>Id nhóm quyền được xem, cách nhau dấu phẩy; trống = ai có quyền xem báo cáo động.</summary>
+    [StringLength(300)] public string? GroupIds { get; set; }
+    [Display(Name = "Đang dùng")] public bool IsActive { get; set; } = true;
+}
+
+public class DashboardWidget : Entity
+{
+    /// <summary>null = bố cục mặc định của hệ thống.</summary>
+    public int? UserId { get; set; }
+    public int Order { get; set; }
+    /// <summary>Độ rộng theo lưới 12 cột: 3, 4, 6, 8, 12.</summary>
+    public int Width { get; set; } = 6;
+    public WidgetKind Kind { get; set; }
+    /// <summary>Mã nguồn dữ liệu dựng sẵn (vd: kpi.receivable) khi không dùng dataset.</summary>
+    [StringLength(60)] public string? Source { get; set; }
+    public int? DatasetId { get; set; }
+    public ChartType Chart { get; set; }
+    [StringLength(150)] public string? Title { get; set; }
+    [StringLength(100)] public string? LabelColumn { get; set; }
+    [StringLength(300)] public string? ValueColumns { get; set; }
+}
+
+public class SystemSetting
+{
+    [StringLength(60)] public string Key { get; set; } = "";
+    public string? Value { get; set; }
+}
+
+/// <summary>Cấu hình cột của một bảng (ẩn/hiện, thứ tự, độ rộng) theo từng người dùng — JSON do grid phía trình duyệt tạo.</summary>
+public class UserGridSetting
+{
+    public int UserId { get; set; }
+    [StringLength(80)] public string GridKey { get; set; } = "";
+    [StringLength(4000)] public string Json { get; set; } = "";
+    public DateTime UpdatedAt { get; set; }
 }

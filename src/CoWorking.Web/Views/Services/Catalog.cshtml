@@ -1,0 +1,42 @@
+@model List<ServiceItem>
+@{ ViewData["Title"] = T("Danh mục dịch vụ"); var canManage = Me.Has(P.ServicesManage); }
+<div class="page-head"><h4>@T("Danh mục dịch vụ")</h4></div>
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle" data-grid="services">
+                <thead><tr><th data-col="n">@T("Tên dịch vụ")</th><th data-col="u">@T("Đơn vị tính")</th><th data-col="p" class="text-end">@T("Đơn giá")</th><th data-col="s">@T("Trạng thái")</th><th data-col="actions"></th></tr></thead>
+                <tbody>
+                @foreach (var s in Model)
+                {
+                    <tr><td>@s.Name</td><td>@s.UnitName</td>
+                        <td class="text-end">
+                            @if (canManage)
+                            {
+                                <form asp-action="Update" asp-route-id="@s.Id" method="post" class="d-flex gap-1 justify-content-end"><partial name="_RowVersion" model="s" />
+                                    <input name="price" type="number" min="0" value="@s.Price.ToString("0")" class="form-control form-control-sm text-end" style="max-width:130px" aria-label="@T("Đơn giá")" />
+                                    <button class="btn btn-sm btn-outline-secondary" title="@T("Lưu")"><i class="bi bi-check"></i></button>
+                                </form>
+                            }
+                            else { @s.Price.Money() }
+                        </td>
+                        <td>@if (s.IsActive) { <span class="badge text-bg-success">@T("Đang cung cấp")</span> } else { <span class="badge text-bg-secondary">@T("Ngưng")</span> }</td>
+                        <td class="text-end">@if (canManage) { <form asp-action="Toggle" asp-route-id="@s.Id" method="post"><button class="btn btn-sm btn-outline-secondary">@(s.IsActive ? T("Ngưng") : T("Mở lại"))</button></form> }</td></tr>
+                }
+                </tbody>
+            </table>
+        </div></div></div>
+    </div>
+    @if (canManage)
+    {
+        <div class="col-lg-4">
+            <form asp-action="Create" method="post" class="card"><div class="card-body">
+                <h6 class="card-title">@T("Thêm dịch vụ")</h6>
+                <input name="name" class="form-control mb-2" placeholder="@T("Tên dịch vụ")" maxlength="150" required />
+                <input name="unitName" class="form-control mb-2" placeholder="@T("Đơn vị tính (lần, tháng, trang...)")" maxlength="30" required />
+                <input name="price" type="number" min="0" class="form-control mb-2" placeholder="@T("Đơn giá")" required />
+                <button class="btn btn-primary w-100" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Thêm")</button>
+            </div></form>
+        </div>
+    }
+</div>

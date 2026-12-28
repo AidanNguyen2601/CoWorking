@@ -2,24 +2,34 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace CoWorking.Web.Infrastructure;
 
 /// <summary>
-/// Giao dịch Serializable tranh chấp cùng một chỗ có thể bị SQL Server chọn làm nạn nhân deadlock (1205).
-/// Giao dịch đã được hoàn tác, chỉ cần báo người dùng thử lại.
+/// Xung đột khi nhiều người thao tác cùng lúc:
+/// - SQL Server chọn giao dịch Serializable làm nạn nhân deadlock (1205);
+/// - RowVersion đã đổi (người khác vừa lưu bản ghi) → DbUpdateConcurrencyException.
+/// Giao dịch đã hoàn tác, không mất dữ liệu: báo người dùng tải lại rồi thử lại.
 /// </summary>
 public class DeadlockFilter(ITempDataDictionaryFactory tempData) : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {
-        for (Exception? e = context.Exception; e is not null; e = e.InnerException)
-            if (e is SqlException { Number: 1205 })
+        string? message = null;
+        for (Exception? e = context.Exception; e is not null && message is null; e = e.InnerException)
+            message = e switch
             {
-                tempData.GetTempData(context.HttpContext)["Error"] = "Có người vừa thao tác cùng lúc. Vui lòng thử lại.";
-                context.Result = new RedirectToActionResult("Index", null, null);
-                context.ExceptionHandled = true;
-                return;
-            }
+                SqlException { Number: 1205 } => "Có người vừa thao tác cùng lúc. Vui lòng thử lại.",
+                DbUpdateConcurrencyException => "Dữ liệu vừa được người khác thay đổi. Trang đã được tải lại với dữ liệu mới nhất, vui lòng kiểm tra và thực hiện lại.",
+                _ => null
+            };
+        if (message is null) return;
+        tempData.GetTempData(context.HttpContext)["Error"] = Lang.T(message);
+        var referer = context.HttpContext.Request.Headers.Referer.ToString();
+        var local = Uri.TryCreate(referer, UriKind.Absolute, out var uri) && uri.Host == context.HttpContext.Request.Host.Host
+            ? uri.PathAndQuery : null;
+        context.Result = local is not null ? new RedirectResult(local) : new RedirectToActionResult("Index", null, null);
+        context.ExceptionHandled = true;
     }
 }

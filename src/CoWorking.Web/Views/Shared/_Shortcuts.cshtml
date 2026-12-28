@@ -1,0 +1,41 @@
+@model List<MenuGroup>
+<div class="modal fade" id="shortcutModal" tabindex="-1" aria-labelledby="shortcutTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="shortcutTitle"><i class="bi bi-keyboard me-2"></i>@T("Phím tắt")</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-4">
+                    <div class="col-md-5">
+                        <h6>@T("Menu và trang")</h6>
+                        <table class="table table-sm">
+                            <tr><td><kbd>Alt</kbd> + <kbd>M</kbd></td><td>@T("Thu nhỏ / mở rộng menu chính")</td></tr>
+                            <tr><td><kbd>Alt</kbd> + <kbd>]</kbd></td><td>@T("Mở rộng toàn bộ menu con")</td></tr>
+                            <tr><td><kbd>Alt</kbd> + <kbd>[</kbd></td><td>@T("Rút gọn toàn bộ menu con")</td></tr>
+                            <tr><td><kbd>/</kbd></td><td>@T("Tìm chức năng trong menu / ô tìm kiếm của trang")</td></tr>
+                            <tr><td><kbd>Alt</kbd> + <kbd>N</kbd></td><td>@T("Thêm mới trên trang danh sách")</td></tr>
+                            <tr><td><kbd>Alt</kbd> + <kbd>T</kbd></td><td>@T("Đổi sáng / tối")</td></tr>
+                            <tr><td><kbd>?</kbd></td><td>@T("Mở bảng phím tắt này")</td></tr>
+                            <tr><td><kbd>Esc</kbd></td><td>@T("Đóng hộp thoại")</td></tr>
+                        </table>
+                        <p class="small text-body-secondary">@T("Phím tắt điều hướng: nhấn g rồi nhấn phím thứ hai trong vòng 1 giây.")</p>
+                    </div>
+                    <div class="col-md-7">
+                        <h6>@T("Đi tới chức năng")</h6>
+                        <table class="table table-sm">
+                            @foreach (var g in Model)
+                            {
+                                foreach (var i in g.Items.Where(i => i.Shortcut is not null))
+                                {
+                                    <tr><td class="text-nowrap"><kbd>g</kbd> <kbd>@i.Shortcut</kbd></td><td><i class="bi @i.Icon me-1"></i>@T(i.Text) <span class="text-body-secondary small">· @T(g.Text)</span></td></tr>
+                                }
+                            }
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

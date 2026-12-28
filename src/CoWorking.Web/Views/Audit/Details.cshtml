@@ -1,0 +1,30 @@
+@model AuditLog
+@using System.Text.Json
+@{
+    ViewData["Title"] = T("Chi tiết nhật ký");
+    var rows = new List<(string F, string? O, string? N)>();
+    try
+    {
+        foreach (var e in JsonDocument.Parse(Model.Changes ?? "[]").RootElement.EnumerateArray())
+            rows.Add((e.GetProperty("f").GetString() ?? "",
+                e.TryGetProperty("o", out var o) ? o.ToString() : null,
+                e.TryGetProperty("n", out var n) ? n.ToString() : null));
+    }
+    catch (JsonException) { }
+}
+<div class="page-head">
+    <div>
+        <h4>@Ui.AuditAction(Model.Action) · @Ui.AuditEntity(Model.Entity) #@Model.EntityId</h4>
+        <div class="text-body-secondary small">@Model.At.ToString("dd/MM/yyyy HH:mm:ss") · @Model.UserName · @Model.Ip · @Model.Summary</div>
+    </div>
+    <a href="javascript:history.back()" class="btn btn-link">@T("Quay lại")</a>
+</div>
+<div class="card"><div class="card-body p-0">
+    <table class="table mb-0">
+        <thead><tr><th>@T("Trường")</th><th>@T("Giá trị cũ")</th><th>@T("Giá trị mới")</th></tr></thead>
+        @foreach (var r in rows)
+        {
+            <tr><td class="fw-semibold">@r.F</td><td class="text-danger-emphasis">@r.O</td><td class="text-success-emphasis">@r.N</td></tr>
+        }
+    </table>
+</div></div>

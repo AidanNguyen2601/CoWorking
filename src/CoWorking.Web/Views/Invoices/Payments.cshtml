@@ -1,0 +1,29 @@
+@using CoWorking.Web.Controllers
+@model Paged<PaymentRow>
+@{ ViewData["Title"] = T("Nhật ký thu tiền"); DateTime from = ViewBag.From, to = ViewBag.To; decimal sum = ViewBag.Sum; }
+<div class="page-head">
+    <h4>@T("Nhật ký thu tiền")</h4>
+    <div class="stat-value">@sum.Money()</div>
+</div>
+<form method="get" class="filters">
+    <div><label class="form-label small mb-0">@T("Từ ngày")</label><input type="date" name="from" value="@from.Iso()" class="form-control" /></div>
+    <div><label class="form-label small mb-0">@T("Đến ngày")</label><input type="date" name="to" value="@to.Iso()" class="form-control" /></div>
+    <select name="method" asp-items="Ui.Options<PaymentMethod>()" class="form-select"><option value="">@T("Mọi phương thức")</option></select>
+    <select name="buildingId" asp-items="ViewBag.Buildings" class="form-select"><option value="">@T("Mọi tòa nhà")</option></select>
+    <button class="btn btn-outline-secondary"><i class="bi bi-funnel"></i> @T("Lọc")</button>
+</form>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="payments">
+        <thead><tr><th data-col="t">@T("Thời gian")</th><th data-col="inv">@T("Số hóa đơn")</th><th data-col="c">@T("Khách hàng")</th><th data-col="b">@T("Tòa nhà")</th>
+            <th data-col="m">@T("Phương thức")</th><th data-col="n">@T("Ghi chú")</th><th data-col="u">@T("Người thu")</th><th data-col="a" class="text-end">@T("Số tiền")</th></tr></thead>
+        <tbody>
+        @foreach (var p in Model.Items)
+        {
+            <tr><td class="text-nowrap">@p.PaidAt.Dt()</td><td><a asp-action="Details" asp-route-id="@p.InvoiceId">@p.Number</a></td><td>@p.Customer</td><td>@p.Building</td>
+                <td>@p.Method.Label()</td><td>@p.Note</td><td>@p.CreatedBy</td><td class="text-end text-nowrap">@p.Amount.Money()</td></tr>
+        }
+        @if (Model.Total == 0) { <tr><td colspan="8" class="empty">@T("Không có dữ liệu.")</td></tr> }
+        </tbody>
+    </table>
+</div></div></div>
+<partial name="_Pager" model="Model" />

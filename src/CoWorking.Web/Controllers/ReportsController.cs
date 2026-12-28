@@ -1,45 +1,43 @@
-using System.Globalization;
 using System.Text;
 using CoWorking.Web.Data;
 using CoWorking.Web.Infrastructure;
 using CoWorking.Web.Models;
-using Microsoft.AspNetCore.Authorization;
+using CoWorking.Web.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
 namespace CoWorking.Web.Controllers;
 
-[Authorize(Roles = "Admin,Accountant")]
-public class ReportsController(AppDbContext db) : AppController
+/// <summary>Danh sách báo cáo chuẩn của hệ thống.</summary>
+[Perm(P.ReportsStandard)]
+public class ReportsController(AppDbContext db, StandardReports reports, AuditService audit) : AppController
 {
-    public async Task<IActionResult> Index(int? year)
+    public IActionResult Index() => View(StandardReports.Catalog);
+
+    public async Task<IActionResult> Run(string id, ReportFilter f)
     {
-        ViewBag.Year = year ?? DateTime.Today.Year;
-        return View(await Revenue((int)ViewBag.Year));
+        var info = StandardReports.Catalog.FirstOrDefault(r => r.Key == id);
+        if (info is null) return NotFound();
+        ViewBag.Info = info;
+        ViewBag.Filter = f;
+        ViewBag.Buildings = new SelectList(await db.Buildings.AsNoTracking().InScope(Me).OrderBy(x => x.Code).ToListAsync(), "Id", "Name", f.BuildingId);
+        var result = await reports.RunAsync(id, f);
+        ViewBag.Page = result.Rows.ToPaged(PageNo, PageSize);
+        return View(result);
     }
 
-    public async Task<IActionResult> Export(int year)
+    public async Task<IActionResult> Export(string id, ReportFilter f)
     {
-        var sb = new StringBuilder("Kỳ,Phải thu,Đã thu\n");
-        foreach (var r in await Revenue(year))
-            sb.AppendLine(string.Create(CultureInfo.InvariantCulture, $"{r.Period},{r.Billed:0},{r.Collected:0}"));
-        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
-        return File(bytes, "text/csv", $"doanh-thu-{year}.csv");
+        if (StandardReports.Catalog.All(r => r.Key != id)) return NotFound();
+        var result = await reports.RunAsync(id, f);
+        await audit.LogAsync("Export", "Report", id, $"Xuất CSV: {result.Title} ({result.Rows.Count} dòng)");
+        return Csv(result, id);
     }
 
-    /// <summary>Phải thu theo kỳ cước (gồm VAT); đã thu theo ngày nhận tiền.</summary>
-    private async Task<List<RevenueRow>> Revenue(int year)
+    internal static FileContentResult Csv(TableResult result, string name)
     {
-        year = Math.Clamp(year, 2000, 2100);
-        var prefix = $"{year}-";
-        var invoices = await db.Invoices.Where(i => i.Status != InvoiceStatus.Void && i.Period.StartsWith(prefix))
-            .Select(i => new { i.Period, i.Total }).ToListAsync();
-        var from = new DateTime(year, 1, 1);
-        var to = from.AddYears(1);
-        var payments = await db.Payments.Where(p => p.PaidAt >= from && p.PaidAt < to)
-            .Select(p => new { p.PaidAt, p.Amount }).ToListAsync();
-        return Enumerable.Range(1, 12).Select(m => new RevenueRow($"{year}-{m:00}",
-            invoices.Where(i => i.Period == $"{year}-{m:00}").Sum(i => i.Total),
-            payments.Where(p => p.PaidAt.Month == m).Sum(p => p.Amount))).ToList();
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.ToCsv())).ToArray();
+        return new FileContentResult(bytes, "text/csv") { FileDownloadName = $"{name}-{DateTime.Now:yyyyMMdd-HHmm}.csv" };
     }
 }

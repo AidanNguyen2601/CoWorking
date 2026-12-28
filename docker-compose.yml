@@ -1,4 +1,5 @@
-# CoWorking: SQL Server 2022 riêng + web.  Chạy: docker compose up -d --build  →  http://localhost:8170
+# CoWorking: SQL Server 2022 riêng + web.  Chạy: docker compose up -d --build  →  http://localhost:8171 (cổng đổi bằng WEB_PORT trong .env)
+# sa chỉ dùng để quản trị SQL Server và cho bước khởi tạo coworking-dbinit; ứng dụng web kết nối bằng login riêng coworking_app.
 name: coworking
 
 services:
@@ -20,20 +21,34 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  # Chạy một lần mỗi khi khởi động: tạo CSDL + login coworking_app (db_owner của riêng CSDL CoWorking), rồi thoát.
+  coworking-dbinit:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: coworking-dbinit
+    depends_on:
+      coworking-db: { condition: service_healthy }
+    environment:
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Khai bao APP_DB_PASSWORD trong file .env}
+    volumes:
+      - ./db/init-db.sql:/init/init-db.sql:ro
+    entrypoint: ["/bin/bash", "-c", "/opt/mssql-tools18/bin/sqlcmd -S coworking-db -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -i /init/init-db.sql -v APP_PASSWORD=\"$$APP_DB_PASSWORD\""]
+    restart: "no"
+
   coworking-web:
     build: ./src/CoWorking.Web
     image: coworking-web:latest
     container_name: coworking-web
     depends_on:
-      coworking-db: { condition: service_healthy }
+      coworking-dbinit: { condition: service_completed_successfully }
     environment:
-      ConnectionStrings__Default: "Server=coworking-db,1433;Database=CoWorking;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+      ConnectionStrings__Default: "Server=coworking-db,1433;Database=CoWorking;User Id=coworking_app;Password=${APP_DB_PASSWORD};TrustServerCertificate=True"
       Admin__Password: ${ADMIN_PASSWORD:-}
       SeedDemo: ${SEED_DEMO:-true}
       KeysPath: /keys
       TZ: Asia/Ho_Chi_Minh
     ports:
-      - "127.0.0.1:${WEB_PORT:-8170}:8080"
+      - "127.0.0.1:${WEB_PORT:-8171}:8080"
     volumes:
       - coworking-keys:/keys
     restart: unless-stopped

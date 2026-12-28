@@ -16,13 +16,17 @@ public class ContractService(AppDbContext db, BookingService bookings)
         foreach (var g in c.Lines.GroupBy(l => l.SpaceId))
         {
             var space = g.First().Space!;
+            if (!space.IsActive) return Infrastructure.Lang.T("{0}: không gian đã ngưng khai thác.", space.Code);
+            if (space.BuildingId != c.BuildingId) return Infrastructure.Lang.T("{0}: không thuộc tòa nhà của hợp đồng.", space.Code);
             var used = await bookings.UsedUnitsAsync(space.Id, c.StartDate.Date, c.EndDate.Date.AddDays(1), c.Id);
             if (used + g.Sum(l => l.Quantity) > space.Units)
-                return $"{space.Code}: chỉ còn {Math.Max(space.Units - used, 0)} suất trống trong thời hạn hợp đồng.";
+                return Infrastructure.Lang.T("{0}: chỉ còn {1} suất trống trong thời hạn hợp đồng.", space.Code, Math.Max(space.Units - used, 0));
         }
         c.Status = ContractStatus.Active;
         await db.SaveChangesAsync();
         await tx.CommitAsync();
         return null;
     }
+
+    public static string NewNumber() => $"HDT{DateTime.Now:yyMMdd}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 }

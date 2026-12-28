@@ -1,0 +1,26 @@
+@model List<PermissionGroup>
+@{ ViewData["Title"] = T("Nhóm quyền"); }
+<div class="page-head">
+    <div>
+        <h4>@T("Nhóm quyền")</h4>
+        <div class="text-body-secondary small">@T("Nhóm = tập quyền theo tính năng. Gán người dùng vào nhóm ở màn hình Người dùng.")</div>
+    </div>
+    <a asp-action="Edit" class="btn btn-primary" data-hotkey="new"><i class="bi bi-plus-lg"></i> @T("Thêm nhóm")</a>
+</div>
+<div class="card grid-card"><div class="card-body p-0"><div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle" data-grid="groups">
+        <thead><tr><th data-col="n">@T("Tên nhóm quyền")</th><th data-col="d">@T("Mô tả")</th><th data-col="p" class="text-end">@T("Số quyền")</th>
+            <th data-col="m" class="text-end">@T("Thành viên")</th><th data-col="actions"></th></tr></thead>
+        <tbody>
+        @foreach (var g in Model)
+        {
+            <tr><td><a asp-action="Edit" asp-route-id="@g.Id" class="fw-semibold">@g.Name</a></td><td>@g.Description</td>
+                <td class="text-end">@g.Permissions.Count / @P.All.Length</td><td class="text-end"><a asp-controller="Users" asp-action="Index" asp-route-groupId="@g.Id">@g.Members.Count</a></td>
+                <td class="text-end text-nowrap">
+                    <a asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i> @T("Sửa")</a>
+                    <form asp-action="Delete" asp-route-id="@g.Id" method="post" class="d-inline" data-confirm="@T("Xóa nhóm quyền này?")"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                </td></tr>
+        }
+        </tbody>
+    </table>
+</div></div></div>
